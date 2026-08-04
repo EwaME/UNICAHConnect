@@ -1,0 +1,205 @@
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { toast } from 'sonner';
+import { Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { createClient } from '@/lib/supabase/client';
+import { registroSchema, type RegistroInput } from '@/lib/validations/auth';
+import { CARRERAS_UNICAH } from '@/lib/validations/perfil';
+
+export function RegisterForm() {
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    formState: { errors },
+  } = useForm<RegistroInput>({ resolver: zodResolver(registroSchema) });
+
+  async function onSubmit(data: RegistroInput) {
+    setLoading(true);
+
+    const supabase = createClient();
+
+    const { error: signUpError } = await supabase.auth.signUp({
+      email: data.correoInstitucional,
+      password: data.password,
+      options: {
+        data: {
+          nombres: data.nombres,
+          apellidos: data.apellidos,
+          carrera: data.carrera,
+          año_academico: data.añoAcademico,
+        },
+      },
+    });
+
+    setLoading(false);
+
+    if (signUpError) {
+      if (signUpError.message.includes('already registered')) {
+        toast.error('Este correo ya está registrado.');
+      } else {
+        toast.error('Error al crear la cuenta. Intenta nuevamente.');
+      }
+      return;
+    }
+
+    router.push('/verificar');
+  }
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-1.5">
+          <Label htmlFor="nombres">Nombres</Label>
+          <Input
+            id="nombres"
+            placeholder="Juan"
+            {...register('nombres')}
+            aria-invalid={!!errors.nombres}
+          />
+          {errors.nombres && (
+            <p className="text-xs text-destructive">{errors.nombres.message}</p>
+          )}
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="apellidos">Apellidos</Label>
+          <Input
+            id="apellidos"
+            placeholder="Pérez"
+            {...register('apellidos')}
+            aria-invalid={!!errors.apellidos}
+          />
+          {errors.apellidos && (
+            <p className="text-xs text-destructive">{errors.apellidos.message}</p>
+          )}
+        </div>
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="correo">Correo institucional</Label>
+        <Input
+          id="correo"
+          type="email"
+          placeholder="usuario@unicah.edu.hn"
+          {...register('correoInstitucional')}
+          aria-invalid={!!errors.correoInstitucional}
+        />
+        {errors.correoInstitucional && (
+          <p className="text-xs text-destructive">{errors.correoInstitucional.message}</p>
+        )}
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="carrera">Carrera</Label>
+        <Select onValueChange={(v) => setValue('carrera', v)}>
+          <SelectTrigger id="carrera" aria-invalid={!!errors.carrera}>
+            <SelectValue placeholder="Selecciona tu carrera" />
+          </SelectTrigger>
+          <SelectContent>
+            {CARRERAS_UNICAH.map((c) => (
+              <SelectItem key={c} value={c}>
+                {c}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {errors.carrera && (
+          <p className="text-xs text-destructive">{errors.carrera.message}</p>
+        )}
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="año">Año académico</Label>
+        <Select onValueChange={(v) => setValue('añoAcademico', Number(v))}>
+          <SelectTrigger id="año" aria-invalid={!!errors.añoAcademico}>
+            <SelectValue placeholder="Selecciona tu año" />
+          </SelectTrigger>
+          <SelectContent>
+            {[1, 2, 3, 4, 5].map((n) => (
+              <SelectItem key={n} value={String(n)}>
+                {n}° año
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {errors.añoAcademico && (
+          <p className="text-xs text-destructive">{errors.añoAcademico.message}</p>
+        )}
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="password">Contraseña</Label>
+        <Input
+          id="password"
+          type="password"
+          placeholder="Mínimo 8 caracteres, 1 mayúscula, 1 número"
+          {...register('password')}
+          aria-invalid={!!errors.password}
+        />
+        {errors.password && (
+          <p className="text-xs text-destructive">{errors.password.message}</p>
+        )}
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="confirmPassword">Confirmar contraseña</Label>
+        <Input
+          id="confirmPassword"
+          type="password"
+          placeholder="••••••••"
+          {...register('confirmPassword')}
+          aria-invalid={!!errors.confirmPassword}
+        />
+        {errors.confirmPassword && (
+          <p className="text-xs text-destructive">{errors.confirmPassword.message}</p>
+        )}
+      </div>
+
+      <div className="flex items-start gap-2">
+        <input
+          id="terminos"
+          type="checkbox"
+          className="mt-1 h-4 w-4 rounded border-border"
+          {...register('aceptaTerminos')}
+        />
+        <Label htmlFor="terminos" className="text-sm font-normal leading-snug">
+          Acepto los{' '}
+          <Link href="/terminos" className="text-brand-primary hover:underline">
+            términos de uso
+          </Link>{' '}
+          y la{' '}
+          <Link href="/privacidad" className="text-brand-primary hover:underline">
+            política de privacidad
+          </Link>
+        </Label>
+      </div>
+      {errors.aceptaTerminos && (
+        <p className="text-xs text-destructive">{errors.aceptaTerminos.message}</p>
+      )}
+
+      <Button type="submit" className="w-full" disabled={loading}>
+        {loading && <Loader2 className="mr-2 size-4 animate-spin" />}
+        {loading ? 'Creando cuenta...' : 'Crear cuenta'}
+      </Button>
+
+      <p className="text-center text-sm text-muted-foreground">
+        ¿Ya tienes cuenta?{' '}
+        <Link href="/login" className="font-medium text-brand-primary hover:text-brand-primary-hover">
+          Iniciar sesión
+        </Link>
+      </p>
+    </form>
+  );
+}
