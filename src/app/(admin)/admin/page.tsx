@@ -1,20 +1,27 @@
 import type { Metadata } from 'next';
-import { Package, Tags, Images, MessageCircle } from 'lucide-react';
+import { Users, FileText, Calendar, BookOpen } from 'lucide-react';
 import { requirePagePermission } from '@/lib/rbac/require-page-permission';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ProductosPorCategoriaChart, SolicitudesSemanaChart } from '@/components/admin/dashboard-charts';
+import { PublicacionesPorCategoriaChart, ActividadSemanaChart } from '@/components/admin/dashboard-charts';
+import { getResumenGeneral, getPublicacionesPorCategoria, getActividadUltimos7Dias } from '@/lib/db/queries/dashboard';
 
-export const metadata: Metadata = { title: 'Dashboard' };
-
-const CONTADORES = [
-  { label: 'Productos', valor: 12, icon: Package },
-  { label: 'Categorias', valor: 8, icon: Tags },
-  { label: 'Fotos en galeria', valor: 24, icon: Images },
-  { label: 'Solicitudes nuevas', valor: 5, icon: MessageCircle },
-];
+export const metadata: Metadata = { title: 'Dashboard — Admin UNICAH Connect' };
 
 export default async function AdminDashboardPage() {
   await requirePagePermission('dashboard.view');
+
+  const [resumen, publicacionesPorCategoria, actividad7Dias] = await Promise.all([
+    getResumenGeneral(),
+    getPublicacionesPorCategoria(),
+    getActividadUltimos7Dias(),
+  ]);
+
+  const CONTADORES = [
+    { label: 'Usuarios', valor: resumen.totalUsuarios, icon: Users },
+    { label: 'Publicaciones', valor: resumen.totalPublicaciones, icon: FileText },
+    { label: 'Eventos', valor: resumen.totalEventos, sub: `${resumen.eventosProximos} proximos`, icon: Calendar },
+    { label: 'Recursos', valor: resumen.totalRecursos, sub: `${resumen.totalDescargas} descargas`, icon: BookOpen },
+  ];
 
   return (
     <div className="space-y-6">
@@ -29,19 +36,16 @@ export default async function AdminDashboardPage() {
             </CardHeader>
             <CardContent>
               <p className="text-3xl font-bold">{c.valor}</p>
+              {c.sub && <p className="text-xs text-muted-foreground">{c.sub}</p>}
             </CardContent>
           </Card>
         ))}
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <ProductosPorCategoriaChart />
-        <SolicitudesSemanaChart />
+        <PublicacionesPorCategoriaChart data={publicacionesPorCategoria} />
+        <ActividadSemanaChart data={actividad7Dias} />
       </div>
-
-      <p className="text-sm text-muted-foreground">
-        Datos de ejemplo — todavia no conectados a metricas reales.
-      </p>
     </div>
   );
 }
