@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -17,7 +16,6 @@ import { getPostLoginUrl } from '@/app/(auth)/login/get-post-login-url';
 import { loginSchema, type LoginInput } from '@/lib/validations/auth';
 
 export function LoginForm() {
-  const router = useRouter();
   const [loading, setLoading] = useState(false);
 
   const {
@@ -32,8 +30,7 @@ export function LoginForm() {
     const devOk = await devLogin(data.email, data.password);
     if (devOk) {
       setLoading(false);
-      router.push('/admin');
-      router.refresh();
+      window.location.href = '/admin';
       return;
     }
 
@@ -51,8 +48,7 @@ export function LoginForm() {
     }
 
     const dest = await getPostLoginUrl();
-    router.push(dest);
-    router.refresh();
+    window.location.href = dest;
   }
 
   return (
