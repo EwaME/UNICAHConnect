@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -10,12 +9,13 @@ import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PasswordInput } from '@/components/ui/password-input';
 import { createClient } from '@/lib/supabase/client';
 import { devLogin } from '@/app/(auth)/login/dev-login-action';
+import { getPostLoginUrl } from '@/app/(auth)/login/get-post-login-url';
 import { loginSchema, type LoginInput } from '@/lib/validations/auth';
 
 export function LoginForm() {
-  const router = useRouter();
   const [loading, setLoading] = useState(false);
 
   const {
@@ -30,8 +30,7 @@ export function LoginForm() {
     const devOk = await devLogin(data.email, data.password);
     if (devOk) {
       setLoading(false);
-      router.push('/admin');
-      router.refresh();
+      window.location.href = '/admin';
       return;
     }
 
@@ -48,8 +47,8 @@ export function LoginForm() {
       return;
     }
 
-    router.push('/dashboard');
-    router.refresh();
+    const dest = await getPostLoginUrl();
+    window.location.href = dest;
   }
 
   return (
@@ -78,9 +77,8 @@ export function LoginForm() {
             ¿Olvidaste tu contraseña?
           </Link>
         </div>
-        <Input
+        <PasswordInput
           id="password"
-          type="password"
           placeholder="••••••••"
           {...register('password')}
           aria-invalid={!!errors.password}
@@ -95,12 +93,6 @@ export function LoginForm() {
         {loading ? 'Ingresando...' : 'Iniciar sesión'}
       </Button>
 
-      <p className="text-center text-sm text-muted-foreground">
-        ¿No tienes cuenta?{' '}
-        <Link href="/registro" className="font-medium text-brand-primary hover:text-brand-primary-hover">
-          Regístrate
-        </Link>
-      </p>
     </form>
   );
 }

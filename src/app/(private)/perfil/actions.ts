@@ -31,7 +31,7 @@ export async function actualizarPerfilAction(
 
   const parsed = editarPerfilSchema.safeParse(raw);
   if (!parsed.success) {
-    return { success: false, error: parsed.error.errors[0]?.message ?? 'Datos inválidos' };
+    return { success: false, error: parsed.error.issues[0]?.message ?? 'Datos inválidos' };
   }
 
   const perfil = await actualizarPerfil(user.id, {

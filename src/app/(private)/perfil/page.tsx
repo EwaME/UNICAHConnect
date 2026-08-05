@@ -1,8 +1,11 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
-import { getPerfilById } from '@/lib/db/queries/perfiles';
+import { getPerfilById, crearPerfil } from '@/lib/db/queries/perfiles';
 import { PerfilForm } from '@/components/perfil/perfil-form';
+import { CambiarPasswordForm } from '@/components/perfil/cambiar-password-form';
+import { CerrarTodasSesiones } from '@/components/perfil/cerrar-todas-sesiones';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 
 export default async function PerfilPage() {
@@ -13,9 +16,32 @@ export default async function PerfilPage() {
 
   if (!user) redirect('/login');
 
-  const perfil = await getPerfilById(user.id);
+  let perfil = await getPerfilById(user.id);
 
-  if (!perfil) redirect('/login');
+  if (!perfil) {
+    const meta = user.user_metadata as {
+      nombres?: string;
+      apellidos?: string;
+      carrera?: string;
+      año_academico?: number;
+      telefono?: string;
+    };
+    try {
+      perfil = await crearPerfil({
+        id: user.id,
+        nombres: meta.nombres ?? '',
+        apellidos: meta.apellidos ?? '',
+        correoInstitucional: user.email ?? '',
+        carrera: meta.carrera ?? null,
+        añoAcademico: meta.año_academico ?? null,
+        telefono: meta.telefono || null,
+      });
+    } catch {
+      redirect('/dashboard');
+    }
+  }
+
+  if (!perfil) redirect('/dashboard');
 
   const camposCompletos = [
     !!perfil.nombres,
@@ -60,6 +86,17 @@ export default async function PerfilPage() {
         </CardHeader>
         <CardContent>
           <PerfilForm perfil={perfil} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Seguridad</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <CambiarPasswordForm />
+          <Separator />
+          <CerrarTodasSesiones />
         </CardContent>
       </Card>
     </div>

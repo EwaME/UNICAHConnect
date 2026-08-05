@@ -43,11 +43,8 @@ export function PublicHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
-            <Link href="/login">Iniciar sesión</Link>
-          </Button>
-          <Button asChild size="sm" className="hidden bg-brand-primary hover:bg-brand-primary-hover sm:inline-flex">
-            <Link href="/registro">Registrarse</Link>
+          <Button asChild size="sm" className="hidden sm:inline-flex">
+            <Link href="/login">Acceder</Link>
           </Button>
 
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
@@ -74,12 +71,9 @@ export function PublicHeader() {
                     {link.label}
                   </a>
                 ))}
-                <div className="mt-4 flex flex-col gap-2">
-                  <Button asChild variant="outline" className="w-full">
-                    <Link href="/login" onClick={() => setMenuOpen(false)}>Iniciar sesión</Link>
-                  </Button>
-                  <Button asChild className="w-full bg-brand-primary hover:bg-brand-primary-hover">
-                    <Link href="/registro" onClick={() => setMenuOpen(false)}>Registrarse</Link>
+                <div className="mt-4">
+                  <Button asChild className="w-full">
+                    <Link href="/login" onClick={() => setMenuOpen(false)}>Acceder</Link>
                   </Button>
                 </div>
               </nav>

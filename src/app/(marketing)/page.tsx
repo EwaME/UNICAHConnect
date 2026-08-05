@@ -41,7 +41,7 @@ export default function HomePage() {
             size="lg"
             className="bg-white text-brand-primary hover:bg-white/90 font-semibold"
           >
-            <Link href="/registro">
+            <Link href="/login?tab=registro">
               Registrarse gratis <ArrowRight className="ml-2 size-4" />
             </Link>
           </Button>
@@ -104,7 +104,7 @@ export default function HomePage() {
             size="lg"
             className="mt-8 bg-white text-brand-primary hover:bg-white/90 font-semibold"
           >
-            <Link href="/registro">
+            <Link href="/login?tab=registro">
               Crear mi cuenta <ArrowRight className="ml-2 size-4" />
             </Link>
           </Button>

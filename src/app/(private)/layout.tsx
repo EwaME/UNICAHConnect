@@ -11,6 +11,9 @@ export default async function PrivateLayout({ children }: { children: React.Reac
 
   if (!user) redirect('/login');
 
+  // Bloquear acceso si el correo no está verificado
+  if (!user.email_confirmed_at) redirect('/verificar');
+
   const perfil = await getPerfilById(user.id);
 
   const displayName = perfil

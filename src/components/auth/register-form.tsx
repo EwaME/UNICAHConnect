@@ -3,13 +3,16 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PasswordInput } from '@/components/ui/password-input';
+import { PasswordStrength } from '@/components/ui/password-strength';
+import { PhoneInput } from '@/components/ui/phone-input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { createClient } from '@/lib/supabase/client';
 import { registroSchema, type RegistroInput } from '@/lib/validations/auth';
@@ -22,9 +25,15 @@ export function RegisterForm() {
   const {
     register,
     handleSubmit,
-    setValue,
+    control,
+    watch,
     formState: { errors },
   } = useForm<RegistroInput>({ resolver: zodResolver(registroSchema) });
+
+  const passwordValue = watch('password', '');
+  const confirmPasswordValue = watch('confirmPassword', '');
+  const carreraValue = watch('carrera', '');
+  const añoValue = watch('añoAcademico');
 
   async function onSubmit(data: RegistroInput) {
     setLoading(true);
@@ -38,6 +47,7 @@ export function RegisterForm() {
         data: {
           nombres: data.nombres,
           apellidos: data.apellidos,
+          telefono: data.telefono ?? null,
           carrera: data.carrera,
           año_academico: data.añoAcademico,
         },
@@ -60,7 +70,7 @@ export function RegisterForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <Label htmlFor="nombres">Nombres</Label>
           <Input
@@ -88,11 +98,11 @@ export function RegisterForm() {
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="correo">Correo institucional</Label>
+        <Label htmlFor="correo">Correo</Label>
         <Input
           id="correo"
           type="email"
-          placeholder="usuario@unicah.edu.hn"
+          placeholder="correo@ejemplo.com"
           {...register('correoInstitucional')}
           aria-invalid={!!errors.correoInstitucional}
         />
@@ -102,52 +112,90 @@ export function RegisterForm() {
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="carrera">Carrera</Label>
-        <Select onValueChange={(v) => setValue('carrera', v)}>
-          <SelectTrigger id="carrera" aria-invalid={!!errors.carrera}>
-            <SelectValue placeholder="Selecciona tu carrera" />
-          </SelectTrigger>
-          <SelectContent>
-            {CARRERAS_UNICAH.map((c) => (
-              <SelectItem key={c} value={c}>
-                {c}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {errors.carrera && (
-          <p className="text-xs text-destructive">{errors.carrera.message}</p>
+        <Label htmlFor="telefono">
+          Teléfono <span className="text-muted-foreground">(opcional)</span>
+        </Label>
+        <Controller
+          name="telefono"
+          control={control}
+          render={({ field }) => (
+            <PhoneInput
+              id="telefono"
+              value={field.value ?? ''}
+              onChange={field.onChange}
+              onBlur={field.onBlur}
+              ref={field.ref}
+              aria-invalid={!!errors.telefono}
+            />
+          )}
+        />
+        {errors.telefono && (
+          <p className="text-xs text-destructive">{errors.telefono.message}</p>
         )}
       </div>
 
-      <div className="space-y-1.5">
-        <Label htmlFor="año">Año académico</Label>
-        <Select onValueChange={(v) => setValue('añoAcademico', Number(v))}>
-          <SelectTrigger id="año" aria-invalid={!!errors.añoAcademico}>
-            <SelectValue placeholder="Selecciona tu año" />
-          </SelectTrigger>
-          <SelectContent>
-            {[1, 2, 3, 4, 5].map((n) => (
-              <SelectItem key={n} value={String(n)}>
-                {n}° año
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {errors.añoAcademico && (
-          <p className="text-xs text-destructive">{errors.añoAcademico.message}</p>
-        )}
+      <div className="grid grid-cols-5 gap-3">
+        <div className="col-span-3 space-y-1.5">
+          <Label htmlFor="carrera">Carrera</Label>
+          <Controller
+            name="carrera"
+            control={control}
+            render={({ field }) => (
+              <Select value={field.value ?? ''} onValueChange={field.onChange}>
+                <SelectTrigger id="carrera" aria-invalid={!!errors.carrera} className="w-full overflow-hidden">
+                  <SelectValue placeholder="Selecciona" />
+                </SelectTrigger>
+                <SelectContent position="popper" className="max-h-60">
+                  {CARRERAS_UNICAH.map((c) => (
+                    <SelectItem key={c} value={c}>{c}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          />
+          {errors.carrera && (
+            <p className="text-xs text-destructive">{errors.carrera.message}</p>
+          )}
+        </div>
+        <div className="col-span-2 space-y-1.5">
+          <Label htmlFor="año">Año de estudio</Label>
+          <Controller
+            name="añoAcademico"
+            control={control}
+            render={({ field }) => (
+              <Select
+                value={field.value ? String(field.value) : ''}
+                onValueChange={(v) => field.onChange(Number(v))}
+              >
+                <SelectTrigger id="año" aria-invalid={!!errors.añoAcademico}>
+                  <SelectValue placeholder="Año" />
+                </SelectTrigger>
+                <SelectContent position="popper">
+                  {Array.from(
+                    { length: carreraValue === 'Medicina' ? 8 : 5 },
+                    (_, i) => i + 1
+                  ).map((n) => (
+                    <SelectItem key={n} value={String(n)}>{n}° año</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          />
+          {errors.añoAcademico && (
+            <p className="text-xs text-destructive">{errors.añoAcademico.message}</p>
+          )}
+        </div>
       </div>
 
       <div className="space-y-1.5">
         <Label htmlFor="password">Contraseña</Label>
-        <Input
+        <PasswordInput
           id="password"
-          type="password"
-          placeholder="Mínimo 8 caracteres, 1 mayúscula, 1 número"
+          placeholder="Mín. 8 caracteres, 1 mayúscula, 1 número"
           {...register('password')}
           aria-invalid={!!errors.password}
         />
+        <PasswordStrength value={passwordValue} />
         {errors.password && (
           <p className="text-xs text-destructive">{errors.password.message}</p>
         )}
@@ -155,12 +203,13 @@ export function RegisterForm() {
 
       <div className="space-y-1.5">
         <Label htmlFor="confirmPassword">Confirmar contraseña</Label>
-        <Input
+        <PasswordInput
           id="confirmPassword"
-          type="password"
           placeholder="••••••••"
           {...register('confirmPassword')}
           aria-invalid={!!errors.confirmPassword}
+          showValid={confirmPasswordValue.length > 0 && confirmPasswordValue === passwordValue}
+          showInvalid={confirmPasswordValue.length > 0 && confirmPasswordValue !== passwordValue}
         />
         {errors.confirmPassword && (
           <p className="text-xs text-destructive">{errors.confirmPassword.message}</p>
@@ -193,13 +242,6 @@ export function RegisterForm() {
         {loading && <Loader2 className="mr-2 size-4 animate-spin" />}
         {loading ? 'Creando cuenta...' : 'Crear cuenta'}
       </Button>
-
-      <p className="text-center text-sm text-muted-foreground">
-        ¿Ya tienes cuenta?{' '}
-        <Link href="/login" className="font-medium text-brand-primary hover:text-brand-primary-hover">
-          Iniciar sesión
-        </Link>
-      </p>
     </form>
   );
 }
