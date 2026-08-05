@@ -1,0 +1,79 @@
+import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
+import { Calendar, User } from 'lucide-react';
+import { createClient } from '@/lib/supabase/server';
+import { getUserPermissions, can } from '@/lib/rbac/get-user-permissions';
+import { getResourceById, getResourceCategories } from '@/lib/db/queries/resources';
+import { getPerfilById } from '@/lib/db/queries/perfiles';
+import { Badge } from '@/components/ui/badge';
+import { ResourcePreview } from '@/components/resources/ResourcePreview';
+import { DeactivateResourceButton } from '@/components/resources/DeactivateResourceButton';
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const recurso = await getResourceById(id);
+  return { title: recurso?.title ?? 'Recurso' };
+}
+
+export default async function RecursoDetallePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const recurso = await getResourceById(id);
+  if (!recurso || !recurso.activo) notFound();
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const permisos = user ? await getUserPermissions(user.id) : new Set<string>();
+  const esPropietario = user?.id === recurso.uploadedBy;
+  const puedeModificar = esPropietario || can(permisos, 'recursos.deactivate');
+
+  const [autor, categorias] = await Promise.all([
+    getPerfilById(recurso.uploadedBy),
+    getResourceCategories(),
+  ]);
+  const categoria = categorias.find((c) => c.id === recurso.categoryId);
+
+  const fecha = new Date(recurso.createdAt).toLocaleDateString('es-HN', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {categoria && <Badge variant="secondary">{categoria.name}</Badge>}
+            {recurso.subject && <Badge variant="outline">{recurso.subject}</Badge>}
+          </div>
+          <h1 className="text-2xl font-bold">{recurso.title}</h1>
+          <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
+            {autor && (
+              <span className="flex items-center gap-1.5">
+                <User className="size-4" />
+                {autor.nombres} {autor.apellidos}
+              </span>
+            )}
+            <span className="flex items-center gap-1.5">
+              <Calendar className="size-4" />
+              {fecha}
+            </span>
+          </div>
+        </div>
+
+        {puedeModificar && <DeactivateResourceButton resourceId={id} />}
+      </div>
+
+      {recurso.description && <p className="whitespace-pre-line text-sm text-muted-foreground">{recurso.description}</p>}
+
+      <ResourcePreview recurso={recurso} />
+    </div>
+  );
+}

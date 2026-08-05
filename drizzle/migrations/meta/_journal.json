@@ -22,6 +22,20 @@
       "when": 1785879793002,
       "tag": "0002_windy_spyke",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1785899810132,
+      "tag": "0003_eventos_recursos",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1785899900000,
+      "tag": "0004_event_resource_storage",
+      "breakpoints": true
     }
   ]
 }
