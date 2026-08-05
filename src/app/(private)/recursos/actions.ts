@@ -11,7 +11,7 @@ import {
   getResourceById,
   incrementDownloadCount as incrementDownloadCountQuery,
 } from '@/lib/db/queries/resources';
-import { recursoSchema, validarArchivoRecurso } from '@/lib/validations/recursos';
+import { recursoSchema, validarArchivoRecurso, sanitizeFileName } from '@/lib/validations/recursos';
 import { logAudit } from '@/lib/audit/log-audit';
 import type { ActionResult } from '@/types';
 
@@ -38,7 +38,7 @@ export async function subirRecursoAction(formData: FormData): Promise<ActionResu
   const fileError = validarArchivoRecurso(file);
   if (fileError) return { success: false, error: fileError };
 
-  const path = `${user.id}/${crypto.randomUUID()}-${file.name}`;
+  const path = `${user.id}/${crypto.randomUUID()}-${sanitizeFileName(file.name)}`;
   const adminClient = createAdminClient();
   const { error: uploadError } = await adminClient.storage
     .from('resource-files')

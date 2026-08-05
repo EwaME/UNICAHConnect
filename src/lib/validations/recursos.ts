@@ -31,3 +31,14 @@ export function validarArchivoRecurso(file: File): string | null {
   }
   return null;
 }
+
+/**
+ * Supabase Storage rechaza keys con tildes/ñ/espacios ("Invalid key").
+ * Normaliza el nombre original a un formato seguro antes de usarlo en el path.
+ */
+const DIACRITICS_REGEX = new RegExp('[' + String.fromCharCode(0x0300) + '-' + String.fromCharCode(0x036f) + ']', 'g');
+
+export function sanitizeFileName(name: string): string {
+  const sinAcentos = name.normalize('NFD').replace(DIACRITICS_REGEX, '');
+  return sinAcentos.replace(/[^a-zA-Z0-9._-]+/g, '-');
+}
