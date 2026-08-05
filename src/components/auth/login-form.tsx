@@ -97,12 +97,6 @@ export function LoginForm() {
         {loading ? 'Ingresando...' : 'Iniciar sesión'}
       </Button>
 
-      <p className="text-center text-sm text-muted-foreground">
-        ¿No tienes cuenta?{' '}
-        <Link href="/registro" className="font-medium text-brand-primary hover:text-brand-primary-hover">
-          Regístrate
-        </Link>
-      </p>
     </form>
   );
 }

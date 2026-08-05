@@ -12,6 +12,7 @@ export const registroSchema = z
     nombres: z.string().min(2, 'Mínimo 2 caracteres').max(100).trim(),
     apellidos: z.string().min(2, 'Mínimo 2 caracteres').max(100).trim(),
     correoInstitucional: z.string().email('Ingresa un correo válido'),
+    telefono: z.string().max(20).optional().or(z.literal('')),
     password: z
       .string()
       .regex(PASSWORD_REGEX, 'Mínimo 8 caracteres, una mayúscula y un número'),

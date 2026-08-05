@@ -38,6 +38,7 @@ export function RegisterForm() {
         data: {
           nombres: data.nombres,
           apellidos: data.apellidos,
+          telefono: data.telefono ?? null,
           carrera: data.carrera,
           año_academico: data.añoAcademico,
         },
@@ -60,7 +61,7 @@ export function RegisterForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <Label htmlFor="nombres">Nombres</Label>
           <Input
@@ -88,11 +89,11 @@ export function RegisterForm() {
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="correo">Correo institucional</Label>
+        <Label htmlFor="correo">Correo</Label>
         <Input
           id="correo"
           type="email"
-          placeholder="usuario@unicah.edu.hn"
+          placeholder="correo@ejemplo.com"
           {...register('correoInstitucional')}
           aria-invalid={!!errors.correoInstitucional}
         />
@@ -102,41 +103,54 @@ export function RegisterForm() {
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="carrera">Carrera</Label>
-        <Select onValueChange={(v) => setValue('carrera', v)}>
-          <SelectTrigger id="carrera" aria-invalid={!!errors.carrera}>
-            <SelectValue placeholder="Selecciona tu carrera" />
-          </SelectTrigger>
-          <SelectContent>
-            {CARRERAS_UNICAH.map((c) => (
-              <SelectItem key={c} value={c}>
-                {c}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {errors.carrera && (
-          <p className="text-xs text-destructive">{errors.carrera.message}</p>
+        <Label htmlFor="telefono">
+          Teléfono <span className="text-muted-foreground">(opcional)</span>
+        </Label>
+        <Input
+          id="telefono"
+          type="tel"
+          placeholder="+504 9999-9999"
+          {...register('telefono')}
+          aria-invalid={!!errors.telefono}
+        />
+        {errors.telefono && (
+          <p className="text-xs text-destructive">{errors.telefono.message}</p>
         )}
       </div>
 
-      <div className="space-y-1.5">
-        <Label htmlFor="año">Año académico</Label>
-        <Select onValueChange={(v) => setValue('añoAcademico', Number(v))}>
-          <SelectTrigger id="año" aria-invalid={!!errors.añoAcademico}>
-            <SelectValue placeholder="Selecciona tu año" />
-          </SelectTrigger>
-          <SelectContent>
-            {[1, 2, 3, 4, 5].map((n) => (
-              <SelectItem key={n} value={String(n)}>
-                {n}° año
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {errors.añoAcademico && (
-          <p className="text-xs text-destructive">{errors.añoAcademico.message}</p>
-        )}
+      <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-1.5">
+          <Label htmlFor="carrera">Carrera</Label>
+          <Select onValueChange={(v) => setValue('carrera', v)}>
+            <SelectTrigger id="carrera" aria-invalid={!!errors.carrera}>
+              <SelectValue placeholder="Selecciona" />
+            </SelectTrigger>
+            <SelectContent>
+              {CARRERAS_UNICAH.map((c) => (
+                <SelectItem key={c} value={c}>{c}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {errors.carrera && (
+            <p className="text-xs text-destructive">{errors.carrera.message}</p>
+          )}
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="año">Año</Label>
+          <Select onValueChange={(v) => setValue('añoAcademico', Number(v))}>
+            <SelectTrigger id="año" aria-invalid={!!errors.añoAcademico}>
+              <SelectValue placeholder="Año" />
+            </SelectTrigger>
+            <SelectContent>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <SelectItem key={n} value={String(n)}>{n}°</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {errors.añoAcademico && (
+            <p className="text-xs text-destructive">{errors.añoAcademico.message}</p>
+          )}
+        </div>
       </div>
 
       <div className="space-y-1.5">
@@ -144,7 +158,7 @@ export function RegisterForm() {
         <Input
           id="password"
           type="password"
-          placeholder="Mínimo 8 caracteres, 1 mayúscula, 1 número"
+          placeholder="Mín. 8 caracteres, 1 mayúscula, 1 número"
           {...register('password')}
           aria-invalid={!!errors.password}
         />
@@ -193,13 +207,6 @@ export function RegisterForm() {
         {loading && <Loader2 className="mr-2 size-4 animate-spin" />}
         {loading ? 'Creando cuenta...' : 'Crear cuenta'}
       </Button>
-
-      <p className="text-center text-sm text-muted-foreground">
-        ¿Ya tienes cuenta?{' '}
-        <Link href="/login" className="font-medium text-brand-primary hover:text-brand-primary-hover">
-          Iniciar sesión
-        </Link>
-      </p>
     </form>
   );
 }

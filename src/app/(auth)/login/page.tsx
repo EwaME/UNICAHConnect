@@ -1,11 +1,17 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { GraduationCap } from 'lucide-react';
-import { LoginForm } from '@/components/auth/login-form';
+import { AuthTabs } from '@/components/auth/auth-tabs';
 
-export const metadata: Metadata = { title: 'Iniciar sesión — UNICAH Connect' };
+export const metadata: Metadata = { title: 'Acceder — UNICAH Connect' };
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
+  const { tab } = await searchParams;
+  const defaultTab = tab === 'registro' ? 'registro' : 'login';
+
   return (
     <div className="flex min-h-screen">
       {/* Panel izquierdo — solo desktop */}
@@ -17,18 +23,18 @@ export default function LoginPage() {
             Portal académico del Campus Dios Espíritu Santo
           </p>
         </div>
-        <div className="mt-8 grid grid-cols-2 gap-4 text-center text-white/70 text-sm">
+        <div className="mt-8 grid grid-cols-2 gap-4 text-center text-sm text-white/70">
           <div>
             <p className="text-2xl font-bold text-white">350+</p>
             <p>Estudiantes</p>
           </div>
           <div>
             <p className="text-2xl font-bold text-white">45+</p>
-            <p>Publicaciones</p>
+            <p>Tutores activos</p>
           </div>
           <div>
             <p className="text-2xl font-bold text-white">120+</p>
-            <p>Eventos</p>
+            <p>Tutorías realizadas</p>
           </div>
           <div>
             <p className="text-2xl font-bold text-white">95%</p>
@@ -37,21 +43,14 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* Panel derecho — formulario */}
+      {/* Panel derecho — formularios */}
       <div className="flex w-full flex-1 items-center justify-center p-4 lg:w-1/2">
         <div className="w-full max-w-sm space-y-6">
           <div className="flex flex-col items-center gap-2 lg:hidden">
             <GraduationCap className="size-12 text-brand-primary" strokeWidth={1.5} />
+            <p className="font-bold text-brand-primary">UNICAH Connect</p>
           </div>
-
-          <div className="space-y-1 text-center">
-            <h2 className="text-2xl font-semibold">Iniciar sesión</h2>
-            <p className="text-sm text-muted-foreground">
-              Usa tu correo institucional UNICAH
-            </p>
-          </div>
-
-          <LoginForm />
+          <AuthTabs defaultTab={defaultTab} />
         </div>
       </div>
     </div>
