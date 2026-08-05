@@ -6,24 +6,6 @@ import { cn } from '@/lib/utils';
 
 const MARK = '#F48FB1';
 
-const PRODUCTOS_POR_CATEGORIA = [
-  { categoria: 'Camisas', valor: 14 },
-  { categoria: 'Tazas', valor: 9 },
-  { categoria: 'Coronas', valor: 6 },
-  { categoria: 'Bandas', valor: 5 },
-  { categoria: 'Papeleria', valor: 4 },
-];
-
-const SOLICITUDES_7_DIAS = [
-  { dia: 'Lun', valor: 3 },
-  { dia: 'Mar', valor: 5 },
-  { dia: 'Mie', valor: 2 },
-  { dia: 'Jue', valor: 6 },
-  { dia: 'Vie', valor: 4 },
-  { dia: 'Sab', valor: 7 },
-  { dia: 'Dom', valor: 5 },
-];
-
 const WIDTH = 480;
 const HEIGHT = 220;
 const PADDING_BOTTOM = 28;
@@ -35,20 +17,36 @@ function roundedTopBarPath(x: number, y: number, w: number, h: number, r: number
   return `M${x},${y + h} L${x},${y + radius} Q${x},${y} ${x + radius},${y} L${x + w - radius},${y} Q${x + w},${y} ${x + w},${y + radius} L${x + w},${y + h} Z`;
 }
 
-export function ProductosPorCategoriaChart() {
+type PublicacionesPorCategoriaDatum = { categoria: string | null; total: number };
+
+export function PublicacionesPorCategoriaChart({ data }: { data: PublicacionesPorCategoriaDatum[] }) {
   const [hover, setHover] = useState<number | null>(null);
-  const maxValor = Math.max(...PRODUCTOS_POR_CATEGORIA.map((d) => d.valor));
-  const slot = WIDTH / PRODUCTOS_POR_CATEGORIA.length;
+
+  if (data.length === 0) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-sm font-medium text-muted-foreground">Publicaciones por categoria</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm text-muted-foreground">Aun no hay publicaciones registradas.</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const maxValor = Math.max(1, ...data.map((d) => d.total));
+  const slot = WIDTH / data.length;
   const barWidth = Math.min(24, slot * 0.5);
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-sm font-medium text-muted-foreground">Productos por categoria</CardTitle>
+        <CardTitle className="text-sm font-medium text-muted-foreground">Publicaciones por categoria</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="relative">
-          <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="w-full" role="img" aria-label="Productos por categoria">
+          <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} className="w-full" role="img" aria-label="Publicaciones por categoria">
             <line
               x1={0}
               y1={HEIGHT - PADDING_BOTTOM}
@@ -57,13 +55,13 @@ export function ProductosPorCategoriaChart() {
               className="stroke-border"
               strokeWidth={1}
             />
-            {PRODUCTOS_POR_CATEGORIA.map((d, i) => {
-              const barHeight = (d.valor / maxValor) * (CHART_H - 20);
+            {data.map((d, i) => {
+              const barHeight = (d.total / maxValor) * (CHART_H - 20);
               const x = i * slot + (slot - barWidth) / 2;
               const y = HEIGHT - PADDING_BOTTOM - barHeight;
               const isHover = hover === i;
               return (
-                <g key={d.categoria}>
+                <g key={d.categoria ?? i}>
                   <path
                     d={roundedTopBarPath(x, y, barWidth, barHeight, 4)}
                     fill={MARK}
@@ -75,7 +73,7 @@ export function ProductosPorCategoriaChart() {
                     textAnchor="middle"
                     className="fill-foreground text-[11px] font-medium"
                   >
-                    {d.valor}
+                    {d.total}
                   </text>
                   <text
                     x={i * slot + slot / 2}
@@ -83,7 +81,7 @@ export function ProductosPorCategoriaChart() {
                     textAnchor="middle"
                     className="fill-muted-foreground text-[10px]"
                   >
-                    {d.categoria}
+                    {d.categoria ?? 'Sin categoria'}
                   </text>
                   <rect
                     x={i * slot}
@@ -102,12 +100,11 @@ export function ProductosPorCategoriaChart() {
             <div
               className="pointer-events-none absolute -translate-x-1/2 -translate-y-full rounded-md bg-foreground px-2 py-1 text-xs whitespace-nowrap text-background shadow-md"
               style={{
-                left: `${((hover + 0.5) / PRODUCTOS_POR_CATEGORIA.length) * 100}%`,
-                top: `${(1 - PRODUCTOS_POR_CATEGORIA[hover].valor / maxValor) * ((CHART_H - 20) / HEIGHT) * 100 + (PADDING_TOP / HEIGHT) * 100 - 4}%`,
+                left: `${((hover + 0.5) / data.length) * 100}%`,
+                top: `${(1 - data[hover].total / maxValor) * ((CHART_H - 20) / HEIGHT) * 100 + (PADDING_TOP / HEIGHT) * 100 - 4}%`,
               }}
             >
-              <span className="font-semibold">{PRODUCTOS_POR_CATEGORIA[hover].valor}</span>{' '}
-              {PRODUCTOS_POR_CATEGORIA[hover].categoria}
+              <span className="font-semibold">{data[hover].total}</span> {data[hover].categoria ?? 'Sin categoria'}
             </div>
           )}
         </div>
@@ -116,12 +113,14 @@ export function ProductosPorCategoriaChart() {
   );
 }
 
-export function SolicitudesSemanaChart() {
-  const [hover, setHover] = useState<number | null>(null);
-  const maxValor = Math.max(...SOLICITUDES_7_DIAS.map((d) => d.valor));
-  const stepX = WIDTH / (SOLICITUDES_7_DIAS.length - 1);
+type ActividadDiaDatum = { dia: string; valor: number };
 
-  const points = SOLICITUDES_7_DIAS.map((d, i) => ({
+export function ActividadSemanaChart({ data }: { data: ActividadDiaDatum[] }) {
+  const [hover, setHover] = useState<number | null>(null);
+  const maxValor = Math.max(1, ...data.map((d) => d.valor));
+  const stepX = WIDTH / (data.length - 1);
+
+  const points = data.map((d, i) => ({
     x: i * stepX,
     y: PADDING_TOP + (1 - d.valor / maxValor) * (CHART_H - 10),
   }));
@@ -133,7 +132,7 @@ export function SolicitudesSemanaChart() {
     <Card>
       <CardHeader>
         <CardTitle className="text-sm font-medium text-muted-foreground">
-          Solicitudes de la ultima semana
+          Publicaciones de la ultima semana
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -142,7 +141,7 @@ export function SolicitudesSemanaChart() {
             viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
             className="w-full"
             role="img"
-            aria-label="Solicitudes de la ultima semana"
+            aria-label="Publicaciones de la ultima semana"
           >
             <line
               x1={0}
@@ -157,7 +156,7 @@ export function SolicitudesSemanaChart() {
             {points.map((p, i) => {
               const isHover = hover === i;
               return (
-                <g key={SOLICITUDES_7_DIAS[i].dia}>
+                <g key={`${data[i].dia}-${i}`}>
                   {isHover && (
                     <line
                       x1={p.x}
@@ -176,7 +175,7 @@ export function SolicitudesSemanaChart() {
                     textAnchor="middle"
                     className={cn('text-[10px]', isHover ? 'fill-foreground font-medium' : 'fill-muted-foreground')}
                   >
-                    {SOLICITUDES_7_DIAS[i].dia}
+                    {data[i].dia}
                   </text>
                   <rect
                     x={p.x - stepX / 2}
@@ -199,7 +198,7 @@ export function SolicitudesSemanaChart() {
                 top: `${(points[hover].y / HEIGHT) * 100 - 4}%`,
               }}
             >
-              <span className="font-semibold">{SOLICITUDES_7_DIAS[hover].valor}</span> solicitudes
+              <span className="font-semibold">{data[hover].valor}</span> publicaciones
             </div>
           )}
         </div>
