@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import { LoginForm } from './login-form';
 import { RegisterForm } from './register-form';
@@ -52,7 +53,17 @@ export function AuthTabs({ defaultTab = 'login' }: { defaultTab?: Tab }) {
       </div>
 
       {/* Formulario activo */}
-      {tab === 'login' ? <LoginForm /> : <RegisterForm />}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={tab}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.18, ease: 'easeInOut' }}
+        >
+          {tab === 'login' ? <LoginForm /> : <RegisterForm />}
+        </motion.div>
+      </AnimatePresence>
 
       {/* Hint de cambio de tab */}
       <p className="text-center text-sm text-muted-foreground">
