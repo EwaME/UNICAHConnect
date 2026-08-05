@@ -1,7 +1,7 @@
-import { eq, ilike, or, desc, count } from 'drizzle-orm';
+import { eq, ilike, or, and, desc, count } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { perfiles } from '@/lib/db/schema';
-import type { NuevoPerfil } from '@/lib/db/schema';
+import type { NuevoPerfil, RolUsuario } from '@/lib/db/schema';
 
 export type { Perfil } from '@/lib/db/schema';
 
@@ -33,21 +33,27 @@ export async function actualizarPerfil(id: string, data: Partial<NuevoPerfil>) {
   return row;
 }
 
-export async function listarUsuarios(busqueda?: string) {
+export async function listarUsuarios(busqueda?: string, rol?: RolUsuario) {
+  const condiciones = [];
+
   if (busqueda) {
-    return db
-      .select()
-      .from(perfiles)
-      .where(
-        or(
-          ilike(perfiles.nombres, `%${busqueda}%`),
-          ilike(perfiles.apellidos, `%${busqueda}%`),
-          ilike(perfiles.correoInstitucional, `%${busqueda}%`)
-        )
+    condiciones.push(
+      or(
+        ilike(perfiles.nombres, `%${busqueda}%`),
+        ilike(perfiles.apellidos, `%${busqueda}%`),
+        ilike(perfiles.correoInstitucional, `%${busqueda}%`)
       )
-      .orderBy(desc(perfiles.createdAt));
+    );
   }
-  return db.select().from(perfiles).orderBy(desc(perfiles.createdAt));
+  if (rol) {
+    condiciones.push(eq(perfiles.rol, rol));
+  }
+
+  return db
+    .select()
+    .from(perfiles)
+    .where(condiciones.length ? and(...condiciones) : undefined)
+    .orderBy(desc(perfiles.createdAt));
 }
 
 export async function contarUsuarios() {
@@ -68,6 +74,15 @@ export async function activarUsuario(id: string) {
   const [row] = await db
     .update(perfiles)
     .set({ activo: true, updatedAt: new Date() })
+    .where(eq(perfiles.id, id))
+    .returning();
+  return row;
+}
+
+export async function cambiarRolUsuario(id: string, rol: RolUsuario) {
+  const [row] = await db
+    .update(perfiles)
+    .set({ rol, updatedAt: new Date() })
     .where(eq(perfiles.id, id))
     .returning();
   return row;

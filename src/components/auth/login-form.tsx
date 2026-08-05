@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { createClient } from '@/lib/supabase/client';
 import { devLogin } from '@/app/(auth)/login/dev-login-action';
+import { getPostLoginUrl } from '@/app/(auth)/login/get-post-login-url';
 import { loginSchema, type LoginInput } from '@/lib/validations/auth';
 
 export function LoginForm() {
@@ -48,7 +49,8 @@ export function LoginForm() {
       return;
     }
 
-    router.push('/dashboard');
+    const dest = await getPostLoginUrl();
+    router.push(dest);
     router.refresh();
   }
 
