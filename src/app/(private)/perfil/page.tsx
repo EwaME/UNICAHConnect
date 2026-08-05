@@ -3,7 +3,9 @@ import { createClient } from '@/lib/supabase/server';
 import { getPerfilById } from '@/lib/db/queries/perfiles';
 import { PerfilForm } from '@/components/perfil/perfil-form';
 import { CambiarPasswordForm } from '@/components/perfil/cambiar-password-form';
+import { CerrarTodasSesiones } from '@/components/perfil/cerrar-todas-sesiones';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 
 export default async function PerfilPage() {
@@ -68,8 +70,10 @@ export default async function PerfilPage() {
         <CardHeader>
           <CardTitle className="text-base">Seguridad</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-6">
           <CambiarPasswordForm />
+          <Separator />
+          <CerrarTodasSesiones />
         </CardContent>
       </Card>
     </div>

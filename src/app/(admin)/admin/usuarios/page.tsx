@@ -9,7 +9,7 @@ export default async function UsuariosPage({
 }: {
   searchParams: Promise<{ q?: string; rol?: string }>;
 }) {
-  await requirePagePermission('usuarios.view');
+  const { userId } = await requirePagePermission('usuarios.view');
 
   const { q, rol } = await searchParams;
 
@@ -18,5 +18,13 @@ export default async function UsuariosPage({
     contarUsuarios(),
   ]);
 
-  return <UsuariosClient usuarios={usuarios} total={total} busqueda={q ?? ''} rolFiltro={rol ?? ''} />;
+  return (
+    <UsuariosClient
+      usuarios={usuarios}
+      total={total}
+      busqueda={q ?? ''}
+      rolFiltro={rol ?? ''}
+      currentUserId={userId}
+    />
+  );
 }

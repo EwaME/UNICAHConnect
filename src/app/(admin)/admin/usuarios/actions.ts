@@ -15,6 +15,7 @@ import type { RolUsuario } from '@/lib/db/schema';
 export async function activarUsuarioAction(id: string): Promise<ActionResult> {
   const auth = await requirePermission('usuarios.edit');
   if (!auth.ok) return { success: false, error: auth.error };
+  if (auth.userId === id) return { success: false, error: 'No puedes modificar tu propia cuenta.' };
 
   const antes = await getPerfilById(id);
   await activarUsuario(id);
@@ -29,6 +30,7 @@ export async function activarUsuarioAction(id: string): Promise<ActionResult> {
 export async function desactivarUsuarioAction(id: string): Promise<ActionResult> {
   const auth = await requirePermission('usuarios.deactivate');
   if (!auth.ok) return { success: false, error: auth.error };
+  if (auth.userId === id) return { success: false, error: 'No puedes desactivar tu propia cuenta.' };
 
   const antes = await getPerfilById(id);
   await desactivarUsuario(id);
@@ -46,6 +48,7 @@ export async function cambiarRolUsuarioAction(
 ): Promise<ActionResult> {
   const auth = await requirePermission('usuarios.edit');
   if (!auth.ok) return { success: false, error: auth.error };
+  if (auth.userId === id) return { success: false, error: 'No puedes cambiar tu propio rol.' };
 
   const antes = await getPerfilById(id);
   await cambiarRolUsuario(id, rol);

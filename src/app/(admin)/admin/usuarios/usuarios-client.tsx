@@ -61,9 +61,10 @@ interface Props {
   total: number;
   busqueda: string;
   rolFiltro: string;
+  currentUserId: string;
 }
 
-export function UsuariosClient({ usuarios, total, busqueda, rolFiltro }: Props) {
+export function UsuariosClient({ usuarios, total, busqueda, rolFiltro, currentUserId }: Props) {
   const router = useRouter();
   const [q, setQ] = useState(busqueda);
   const [isPending, startTransition] = useTransition();
@@ -190,7 +191,12 @@ export function UsuariosClient({ usuarios, total, busqueda, rolFiltro }: Props) 
                   <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          disabled={u.id === currentUserId}
+                          title={u.id === currentUserId ? 'No puedes modificar tu propia cuenta' : undefined}
+                        >
                           <MoreHorizontal className="size-4" />
                         </Button>
                       </DropdownMenuTrigger>
