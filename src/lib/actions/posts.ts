@@ -12,6 +12,7 @@ import {
   listarComentariosQuery,
   listarCategoriasQuery,
 } from '@/lib/db/queries/posts';
+import { asegurarPerfilUsuario } from '@/lib/db/queries/perfiles';
 import type { Post, Category, Comment, PostFilters } from '@/types/post';
 
 export async function getPosts(filters: PostFilters = {}): Promise<{ success: boolean; data: Post[]; error?: string }> {
@@ -56,6 +57,8 @@ export async function createPostAction(formData: FormData): Promise<{ success: b
     if (!user) {
       return { success: false, error: 'Debes iniciar sesión para publicar' };
     }
+
+    await asegurarPerfilUsuario(user.id, user.email, user.user_metadata);
 
     const titulo = (formData.get('titulo') as string) || '';
     const contenido = (formData.get('contenido') as string) || '';
@@ -103,6 +106,8 @@ export async function toggleLikeAction(postId: string): Promise<{ success: boole
       return { success: false, error: 'Debes iniciar sesión para dar me gusta' };
     }
 
+    await asegurarPerfilUsuario(user.id, user.email, user.user_metadata);
+
     const result = await alternarLikeQuery(postId, user.id);
     revalidatePath('/feed');
     revalidatePath(`/feed/${postId}`);
@@ -124,6 +129,8 @@ export async function addCommentAction(postId: string, content: string): Promise
     if (!user) {
       return { success: false, error: 'Debes iniciar sesión para comentar' };
     }
+
+    await asegurarPerfilUsuario(user.id, user.email, user.user_metadata);
 
     if (!content.trim()) {
       return { success: false, error: 'El comentario no puede estar vacío' };
