@@ -24,6 +24,7 @@ export function CambiarPasswordForm() {
   } = useForm<ActualizarPasswordInput>({ resolver: zodResolver(actualizarPasswordSchema) });
 
   const passwordValue = watch('password', '');
+  const confirmPasswordValue = watch('confirmPassword', '');
 
   async function onSubmit(data: ActualizarPasswordInput) {
     setLoading(true);
@@ -63,6 +64,8 @@ export function CambiarPasswordForm() {
           placeholder="••••••••"
           {...register('confirmPassword')}
           aria-invalid={!!errors.confirmPassword}
+          showValid={confirmPasswordValue.length > 0 && confirmPasswordValue === passwordValue}
+          showInvalid={confirmPasswordValue.length > 0 && confirmPasswordValue !== passwordValue}
         />
         {errors.confirmPassword && (
           <p className="text-sm text-destructive">{errors.confirmPassword.message}</p>

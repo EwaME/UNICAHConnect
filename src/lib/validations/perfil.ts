@@ -6,7 +6,7 @@ export const editarPerfilSchema = z.object({
   telefono: z.string().max(20).optional().or(z.literal('')),
   numeroCuenta: z.string().max(20).optional().or(z.literal('')),
   carrera: z.string().min(1, 'Selecciona una carrera'),
-  añoAcademico: z.number().int().min(1).max(5),
+  añoAcademico: z.number().int().min(1).max(8),
   biografia: z.string().max(500, 'Máximo 500 caracteres').optional().or(z.literal('')),
 });
 

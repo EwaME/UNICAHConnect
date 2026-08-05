@@ -18,7 +18,7 @@ export const registroSchema = z
       .regex(PASSWORD_REGEX, 'Mínimo 8 caracteres, una mayúscula y un número'),
     confirmPassword: z.string(),
     carrera: z.string().min(1, 'Selecciona una carrera'),
-    añoAcademico: z.number().int().min(1).max(5, 'Año académico entre 1 y 5'),
+    añoAcademico: z.number().int().min(1).max(8, 'Año académico entre 1 y 8'),
     aceptaTerminos: z.boolean().refine((v) => v, 'Debes aceptar los términos'),
   })
   .refine((d) => d.password === d.confirmPassword, {

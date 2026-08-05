@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import { Loader2, Camera } from 'lucide-react';
@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { PhoneInput } from '@/components/ui/phone-input';
 import { editarPerfilSchema, CARRERAS_UNICAH, type EditarPerfilInput } from '@/lib/validations/perfil';
 import { actualizarPerfilAction, actualizarAvatarAction } from '@/app/(private)/perfil/actions';
 import type { Perfil } from '@/lib/db/queries/perfiles';
@@ -23,12 +24,12 @@ export function PerfilForm({ perfil }: Props) {
   const [avatarUrl, setAvatarUrl] = useState(perfil.avatarUrl ?? '');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const initials = `${perfil.nombres[0] ?? ''}${perfil.apellidos[0] ?? ''}`.toUpperCase();
-
   const {
     register,
     handleSubmit,
     setValue,
+    control,
+    watch,
     formState: { errors },
   } = useForm<EditarPerfilInput>({
     resolver: zodResolver(editarPerfilSchema),
@@ -42,6 +43,10 @@ export function PerfilForm({ perfil }: Props) {
       biografia: perfil.biografia ?? '',
     },
   });
+
+  const carreraValue = watch('carrera', perfil.carrera ?? '');
+  const maxAño = carreraValue === 'Medicina' ? 8 : 5;
+  const initials = `${perfil.nombres[0] ?? ''}${perfil.apellidos[0] ?? ''}`.toUpperCase();
 
   async function onSubmit(data: EditarPerfilInput) {
     setSaving(true);
@@ -136,7 +141,19 @@ export function PerfilForm({ perfil }: Props) {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="telefono">Teléfono</Label>
-            <Input id="telefono" placeholder="+504 9999-9999" {...register('telefono')} />
+            <Controller
+              name="telefono"
+              control={control}
+              render={({ field }) => (
+                <PhoneInput
+                  id="telefono"
+                  value={field.value ?? ''}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  ref={field.ref}
+                />
+              )}
+            />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="numeroCuenta">Número de cuenta</Label>
@@ -144,17 +161,17 @@ export function PerfilForm({ perfil }: Props) {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="space-y-1.5">
+        <div className="grid grid-cols-5 gap-4">
+          <div className="col-span-3 space-y-1.5">
             <Label htmlFor="carrera">Carrera *</Label>
             <Select
               defaultValue={perfil.carrera ?? ''}
               onValueChange={(v) => setValue('carrera', v)}
             >
-              <SelectTrigger id="carrera" aria-invalid={!!errors.carrera}>
+              <SelectTrigger id="carrera" aria-invalid={!!errors.carrera} className="w-full overflow-hidden">
                 <SelectValue placeholder="Selecciona tu carrera" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent position="popper" className="max-h-60">
                 {CARRERAS_UNICAH.map((c) => (
                   <SelectItem key={c} value={c}>{c}</SelectItem>
                 ))}
@@ -162,17 +179,17 @@ export function PerfilForm({ perfil }: Props) {
             </Select>
             {errors.carrera && <p className="text-xs text-destructive">{errors.carrera.message}</p>}
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="año">Año académico *</Label>
+          <div className="col-span-2 space-y-1.5">
+            <Label htmlFor="año">Año de estudio *</Label>
             <Select
               defaultValue={String(perfil.añoAcademico ?? 1)}
               onValueChange={(v) => setValue('añoAcademico', Number(v))}
             >
               <SelectTrigger id="año">
-                <SelectValue placeholder="Selecciona tu año" />
+                <SelectValue placeholder="Año" />
               </SelectTrigger>
-              <SelectContent>
-                {[1, 2, 3, 4, 5].map((n) => (
+              <SelectContent position="popper">
+                {Array.from({ length: maxAño }, (_, i) => i + 1).map((n) => (
                   <SelectItem key={n} value={String(n)}>{n}° año</SelectItem>
                 ))}
               </SelectContent>
