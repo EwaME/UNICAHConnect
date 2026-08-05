@@ -32,7 +32,7 @@ export default async function DashboardPage() {
       color: 'text-brand-primary bg-brand-primary/10',
     },
     {
-      href: '/publicaciones',
+      href: '/feed',
       icon: FileText,
       titulo: 'Publicaciones',
       descripcion: 'Explora el feed de la comunidad',
