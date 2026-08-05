@@ -24,6 +24,35 @@ export async function crearPerfil(data: NuevoPerfil) {
   return row;
 }
 
+export async function asegurarPerfilUsuario(userId: string, email?: string, userMetadata?: any) {
+  const existente = await getPerfilById(userId);
+  if (existente) return existente;
+
+  const nombres = userMetadata?.nombres || userMetadata?.full_name?.split(' ')[0] || email?.split('@')[0] || 'Estudiante';
+  const apellidos = userMetadata?.apellidos || userMetadata?.full_name?.split(' ').slice(1).join(' ') || 'UNICAH';
+  const correo = email || `${userId}@unicah.edu`;
+
+  try {
+    const [nuevo] = await db
+      .insert(perfiles)
+      .values({
+        id: userId,
+        nombres,
+        apellidos,
+        correoInstitucional: correo,
+        carrera: userMetadata?.carrera || 'Campus Dios Espíritu Santo',
+        rol: 'estudiante',
+      })
+      .onConflictDoNothing()
+      .returning();
+
+    return nuevo ?? (await getPerfilById(userId));
+  } catch (err) {
+    console.error('Error al asegurar perfil de usuario:', err);
+    return null;
+  }
+}
+
 export async function actualizarPerfil(id: string, data: Partial<NuevoPerfil>) {
   const [row] = await db
     .update(perfiles)
