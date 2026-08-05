@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { getPerfilById } from '@/lib/db/queries/perfiles';
 import { PerfilForm } from '@/components/perfil/perfil-form';
+import { CambiarPasswordForm } from '@/components/perfil/cambiar-password-form';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 
@@ -60,6 +61,15 @@ export default async function PerfilPage() {
         </CardHeader>
         <CardContent>
           <PerfilForm perfil={perfil} />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Seguridad</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <CambiarPasswordForm />
         </CardContent>
       </Card>
     </div>
