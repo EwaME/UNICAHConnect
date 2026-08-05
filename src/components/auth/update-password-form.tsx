@@ -7,8 +7,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PasswordInput } from '@/components/ui/password-input';
+import { PasswordStrength } from '@/components/ui/password-strength';
 import { createClient } from '@/lib/supabase/client';
 import { actualizarPasswordSchema, type ActualizarPasswordInput } from '@/lib/validations/auth';
 
@@ -19,8 +20,11 @@ export function UpdatePasswordForm() {
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors },
   } = useForm<ActualizarPasswordInput>({ resolver: zodResolver(actualizarPasswordSchema) });
+
+  const passwordValue = watch('password', '');
 
   async function onSubmit(data: ActualizarPasswordInput) {
     setLoading(true);
@@ -41,13 +45,13 @@ export function UpdatePasswordForm() {
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <div className="space-y-1.5">
         <Label htmlFor="password">Nueva contraseña</Label>
-        <Input
+        <PasswordInput
           id="password"
-          type="password"
           placeholder="••••••••"
           {...register('password')}
           aria-invalid={!!errors.password}
         />
+        <PasswordStrength value={passwordValue} />
         {errors.password && (
           <p className="text-sm text-destructive">{errors.password.message}</p>
         )}
@@ -55,9 +59,8 @@ export function UpdatePasswordForm() {
 
       <div className="space-y-1.5">
         <Label htmlFor="confirmPassword">Confirmar contraseña</Label>
-        <Input
+        <PasswordInput
           id="confirmPassword"
-          type="password"
           placeholder="••••••••"
           {...register('confirmPassword')}
           aria-invalid={!!errors.confirmPassword}

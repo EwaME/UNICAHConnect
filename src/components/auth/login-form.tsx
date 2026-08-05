@@ -10,6 +10,7 @@ import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PasswordInput } from '@/components/ui/password-input';
 import { createClient } from '@/lib/supabase/client';
 import { devLogin } from '@/app/(auth)/login/dev-login-action';
 import { getPostLoginUrl } from '@/app/(auth)/login/get-post-login-url';
@@ -80,9 +81,8 @@ export function LoginForm() {
             ¿Olvidaste tu contraseña?
           </Link>
         </div>
-        <Input
+        <PasswordInput
           id="password"
-          type="password"
           placeholder="••••••••"
           {...register('password')}
           aria-invalid={!!errors.password}

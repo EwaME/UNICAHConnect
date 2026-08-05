@@ -10,6 +10,8 @@ import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { PasswordInput } from '@/components/ui/password-input';
+import { PasswordStrength } from '@/components/ui/password-strength';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { createClient } from '@/lib/supabase/client';
 import { registroSchema, type RegistroInput } from '@/lib/validations/auth';
@@ -23,8 +25,11 @@ export function RegisterForm() {
     register,
     handleSubmit,
     setValue,
+    watch,
     formState: { errors },
   } = useForm<RegistroInput>({ resolver: zodResolver(registroSchema) });
+
+  const passwordValue = watch('password', '');
 
   async function onSubmit(data: RegistroInput) {
     setLoading(true);
@@ -155,13 +160,13 @@ export function RegisterForm() {
 
       <div className="space-y-1.5">
         <Label htmlFor="password">Contraseña</Label>
-        <Input
+        <PasswordInput
           id="password"
-          type="password"
           placeholder="Mín. 8 caracteres, 1 mayúscula, 1 número"
           {...register('password')}
           aria-invalid={!!errors.password}
         />
+        <PasswordStrength value={passwordValue} />
         {errors.password && (
           <p className="text-xs text-destructive">{errors.password.message}</p>
         )}
@@ -169,9 +174,8 @@ export function RegisterForm() {
 
       <div className="space-y-1.5">
         <Label htmlFor="confirmPassword">Confirmar contraseña</Label>
-        <Input
+        <PasswordInput
           id="confirmPassword"
-          type="password"
           placeholder="••••••••"
           {...register('confirmPassword')}
           aria-invalid={!!errors.confirmPassword}
