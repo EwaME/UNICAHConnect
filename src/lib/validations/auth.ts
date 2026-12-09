@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DOMINIO_INSTITUCIONAL, esCorreoInstitucional } from '@/config/auth';
 
 const PASSWORD_REGEX = /^(?=.*[A-Z])(?=.*\d).{8,}$/;
 
@@ -11,7 +12,10 @@ export const registroSchema = z
   .object({
     nombres: z.string().min(2, 'Mínimo 2 caracteres').max(100).trim(),
     apellidos: z.string().min(2, 'Mínimo 2 caracteres').max(100).trim(),
-    correoInstitucional: z.string().email('Ingresa un correo válido'),
+    correoInstitucional: z
+      .string()
+      .email('Ingresa un correo válido')
+      .refine(esCorreoInstitucional, `Usa tu correo institucional @${DOMINIO_INSTITUCIONAL}`),
     telefono: z.string().max(20).optional().or(z.literal('')),
     password: z
       .string()

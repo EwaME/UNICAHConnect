@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { createClient } from '@/lib/supabase/server';
+import { getActiveUser } from '@/lib/auth/session';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { requirePermission } from '@/lib/rbac/require-permission';
 import { actualizarPerfil } from '@/lib/db/queries/perfiles';
@@ -12,10 +12,7 @@ import type { ActionResult } from '@/types';
 export async function actualizarPerfilAction(
   formData: FormData
 ): Promise<ActionResult> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getActiveUser();
 
   if (!user) return { success: false, error: 'No autenticado' };
 
@@ -25,7 +22,7 @@ export async function actualizarPerfilAction(
     telefono: formData.get('telefono'),
     numeroCuenta: formData.get('numeroCuenta'),
     carrera: formData.get('carrera'),
-    añoAcademico: formData.get('añoAcademico'),
+    añoAcademico: Number(formData.get('añoAcademico')),
     biografia: formData.get('biografia'),
   };
 
@@ -58,10 +55,7 @@ export async function actualizarPerfilAction(
 export async function actualizarAvatarAction(
   formData: FormData
 ): Promise<ActionResult<{ avatarUrl: string }>> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getActiveUser();
 
   if (!user) return { success: false, error: 'No autenticado' };
 

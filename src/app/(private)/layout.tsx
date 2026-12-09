@@ -1,15 +1,13 @@
 import { redirect } from 'next/navigation';
-import { createClient } from '@/lib/supabase/server';
+import { getSessionUser } from '@/lib/auth/session';
 import { getPerfilById } from '@/lib/db/queries/perfiles';
 import { PrivateNavbar } from '@/components/layout/private-navbar';
 
 export default async function PrivateLayout({ children }: { children: React.ReactNode }) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { user, suspendido } = await getSessionUser();
 
   if (!user) redirect('/login');
+  if (suspendido) redirect('/cuenta-suspendida');
 
   // Bloquear acceso si el correo no está verificado
   if (!user.email_confirmed_at) redirect('/verificar');

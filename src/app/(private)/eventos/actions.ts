@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { createClient } from '@/lib/supabase/server';
+import { getActiveUser } from '@/lib/auth/session';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { requirePermission } from '@/lib/rbac/require-permission';
 import {
@@ -119,10 +119,7 @@ export async function cancelarEventoAction(id: string): Promise<ActionResult> {
 }
 
 export async function inscribirseEventoAction(eventId: string): Promise<ActionResult> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getActiveUser();
   if (!user) return { success: false, error: 'No autenticado' };
 
   const evento = await getEventById(eventId);
@@ -152,10 +149,7 @@ export async function inscribirseEventoAction(eventId: string): Promise<ActionRe
 }
 
 export async function cancelarInscripcionAction(eventId: string): Promise<ActionResult> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getActiveUser();
   if (!user) return { success: false, error: 'No autenticado' };
 
   await cancelRegistrationQuery(eventId, user.id);

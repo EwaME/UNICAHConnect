@@ -64,7 +64,7 @@ export function RecoveryForm() {
         <Input
           id="email"
           type="email"
-          placeholder="usuario@unicah.edu.hn"
+          placeholder="usuario@unicah.edu"
           {...register('email')}
           aria-invalid={!!errors.email}
         />

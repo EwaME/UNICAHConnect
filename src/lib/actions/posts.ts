@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { createClient } from '@/lib/supabase/server';
+import { getActiveUser } from '@/lib/auth/session';
 import { uploadGaleriaImagen } from '@/lib/supabase/storage';
 import {
   listarPostsQuery,
@@ -17,10 +17,7 @@ import type { Post, Category, Comment, PostFilters } from '@/types/post';
 
 export async function getPosts(filters: PostFilters = {}): Promise<{ success: boolean; data: Post[]; error?: string }> {
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const user = await getActiveUser();
 
     const posts = await listarPostsQuery(filters, user?.id);
     return { success: true, data: posts };
@@ -32,10 +29,7 @@ export async function getPosts(filters: PostFilters = {}): Promise<{ success: bo
 
 export async function getPostById(postId: string): Promise<{ success: boolean; data?: Post; error?: string }> {
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const user = await getActiveUser();
 
     const post = await obtenerPostPorIdQuery(postId, user?.id);
     if (!post) return { success: false, error: 'Publicación no encontrada' };
@@ -49,10 +43,7 @@ export async function getPostById(postId: string): Promise<{ success: boolean; d
 
 export async function createPostAction(formData: FormData): Promise<{ success: boolean; data?: Post; error?: string }> {
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const user = await getActiveUser();
 
     if (!user) {
       return { success: false, error: 'Debes iniciar sesión para publicar' };
@@ -97,10 +88,7 @@ export async function createPostAction(formData: FormData): Promise<{ success: b
 
 export async function toggleLikeAction(postId: string): Promise<{ success: boolean; data?: { liked: boolean; likesCount: number }; error?: string }> {
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const user = await getActiveUser();
 
     if (!user) {
       return { success: false, error: 'Debes iniciar sesión para dar me gusta' };
@@ -121,10 +109,7 @@ export async function toggleLikeAction(postId: string): Promise<{ success: boole
 
 export async function addCommentAction(postId: string, content: string): Promise<{ success: boolean; data?: Comment; error?: string }> {
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    const user = await getActiveUser();
 
     if (!user) {
       return { success: false, error: 'Debes iniciar sesión para comentar' };

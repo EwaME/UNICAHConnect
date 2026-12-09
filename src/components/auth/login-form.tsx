@@ -11,7 +11,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PasswordInput } from '@/components/ui/password-input';
 import { createClient } from '@/lib/supabase/client';
-import { devLogin } from '@/app/(auth)/login/dev-login-action';
 import { getPostLoginUrl } from '@/app/(auth)/login/get-post-login-url';
 import { loginSchema, type LoginInput } from '@/lib/validations/auth';
 
@@ -26,13 +25,6 @@ export function LoginForm() {
 
   async function onSubmit(data: LoginInput) {
     setLoading(true);
-
-    const devOk = await devLogin(data.email, data.password);
-    if (devOk) {
-      setLoading(false);
-      window.location.href = '/admin';
-      return;
-    }
 
     const supabase = createClient();
     const { error } = await supabase.auth.signInWithPassword({
@@ -58,7 +50,7 @@ export function LoginForm() {
         <Input
           id="email"
           type="email"
-          placeholder="usuario@unicah.edu.hn"
+          placeholder="usuario@unicah.edu"
           {...register('email')}
           aria-invalid={!!errors.email}
         />

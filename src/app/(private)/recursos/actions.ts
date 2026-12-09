@@ -1,7 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
-import { createClient } from '@/lib/supabase/server';
+import { getActiveUser } from '@/lib/auth/session';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { requirePermission } from '@/lib/rbac/require-permission';
 import {
@@ -16,10 +16,7 @@ import { logAudit } from '@/lib/audit/log-audit';
 import type { ActionResult } from '@/types';
 
 export async function subirRecursoAction(formData: FormData): Promise<ActionResult<{ id: string }>> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getActiveUser();
   if (!user) return { success: false, error: 'No autenticado' };
 
   const parsed = recursoSchema.safeParse({
@@ -81,10 +78,7 @@ async function assertPuedeModificar(recursoId: string, userId: string, slugAdmin
 }
 
 export async function editarRecursoAction(id: string, formData: FormData): Promise<ActionResult> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getActiveUser();
   if (!user) return { success: false, error: 'No autenticado' };
 
   const check = await assertPuedeModificar(id, user.id, 'recursos.edit');
@@ -119,10 +113,7 @@ export async function editarRecursoAction(id: string, formData: FormData): Promi
 }
 
 export async function desactivarRecursoAction(id: string): Promise<ActionResult> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getActiveUser();
   if (!user) return { success: false, error: 'No autenticado' };
 
   const check = await assertPuedeModificar(id, user.id, 'recursos.deactivate');
@@ -142,6 +133,8 @@ export async function desactivarRecursoAction(id: string): Promise<ActionResult>
 }
 
 export async function incrementarDescargaAction(id: string): Promise<ActionResult<{ url: string }>> {
+  if (!(await getActiveUser())) return { success: false, error: 'No autenticado' };
+
   const recurso = await getResourceById(id);
   if (!recurso || !recurso.activo) return { success: false, error: 'Recurso no disponible' };
 
