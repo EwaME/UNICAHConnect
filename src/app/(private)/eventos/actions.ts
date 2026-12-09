@@ -9,6 +9,7 @@ import {
   updateEvent,
   cancelarEvento,
   getEventById,
+  getRegistrationsForEvent,
   countEventRegistrations,
   getEventRegistration,
   registerToEvent,
@@ -16,6 +17,7 @@ import {
 } from '@/lib/db/queries/events';
 import { eventoSchema } from '@/lib/validations/eventos';
 import { logAudit } from '@/lib/audit/log-audit';
+import { notificar } from '@/lib/db/queries/notificaciones';
 import type { ActionResult } from '@/types';
 
 function parseEventoForm(formData: FormData) {
@@ -107,6 +109,19 @@ export async function cancelarEventoAction(id: string): Promise<ActionResult> {
 
   await cancelarEvento(id);
 
+  const inscritos = await getRegistrationsForEvent(id);
+  await notificar(
+    inscritos
+      .filter((r) => r.status === 'confirmed' && r.userId !== auth.userId)
+      .map((r) => ({
+        usuarioId: r.userId,
+        tipo: 'evento' as const,
+        titulo: 'Un evento al que te inscribiste fue cancelado',
+        mensaje: existente.title,
+        url: `/eventos/${id}`,
+      }))
+  );
+
   await logAudit(auth.userId, 'CANCELAR_EVENTO', 'events', id, {
     entidad: existente.title,
     antes: { status: existente.status },
@@ -138,6 +153,16 @@ export async function inscribirseEventoAction(eventId: string): Promise<ActionRe
   }
 
   await registerToEvent({ eventId, userId: user.id });
+
+  if (evento.createdBy !== user.id) {
+    await notificar({
+      usuarioId: evento.createdBy,
+      tipo: 'evento',
+      titulo: 'Nueva inscripción en tu evento',
+      mensaje: evento.title,
+      url: `/eventos/${eventId}`,
+    });
+  }
 
   await logAudit(user.id, 'INSCRIBIRSE_EVENTO', 'event_registrations', eventId, {
     entidad: evento.title,

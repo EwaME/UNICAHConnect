@@ -29,6 +29,13 @@
       "when": 1796797628379,
       "tag": "0003_roles_unificados",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796798172176,
+      "tag": "0004_graduados_notificaciones_errores",
+      "breakpoints": true
     }
   ]
 }

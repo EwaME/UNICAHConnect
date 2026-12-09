@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { requirePermission } from '@/lib/rbac/require-permission';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { logAudit } from '@/lib/audit/log-audit';
+import { notificar } from '@/lib/db/queries/notificaciones';
 import {
   activarUsuario,
   desactivarUsuario,
@@ -12,7 +13,7 @@ import {
   getPerfilById,
 } from '@/lib/db/queries/perfiles';
 import type { ActionResult } from '@/types';
-import { esRolUsuario } from '@/lib/rbac/roles';
+import { esRolUsuario, ROL_LABEL } from '@/lib/rbac/roles';
 
 async function setBloqueoAuth(id: string, bloqueado: boolean) {
   const { error } = await createAdminClient().auth.admin.updateUserById(id, {
@@ -32,6 +33,13 @@ export async function activarUsuarioAction(id: string): Promise<ActionResult> {
     return { success: false, error: 'No se pudo restaurar el acceso.' };
   }
   await activarUsuario(id);
+  await notificar({
+    usuarioId: id,
+    tipo: 'cuenta',
+    titulo: 'Tu cuenta fue reactivada',
+    mensaje: 'Ya puedes usar UNICAH Connect con normalidad.',
+    url: '/dashboard',
+  });
   await logAudit(auth.userId, 'ACTIVAR_USUARIO', 'perfiles', id, {
     antes: { activo: antes?.activo },
     despues: { activo: true },
@@ -82,6 +90,13 @@ export async function cambiarRolUsuarioAction(
   await logAudit(auth.userId, 'CAMBIAR_ROL_USUARIO', 'perfiles', id, {
     antes: { rol: antes.rol },
     despues: { rol },
+  });
+  await notificar({
+    usuarioId: id,
+    tipo: 'cuenta',
+    titulo: 'Tu rol fue actualizado',
+    mensaje: `Ahora tienes el rol ${ROL_LABEL[rol]}.`,
+    url: '/dashboard',
   });
   revalidatePath('/admin/usuarios');
   return { success: true, data: undefined };

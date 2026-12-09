@@ -13,6 +13,7 @@ import {
   listarCategoriasQuery,
 } from '@/lib/db/queries/posts';
 import { asegurarPerfilUsuario } from '@/lib/db/queries/perfiles';
+import { notificar } from '@/lib/db/queries/notificaciones';
 import type { Post, Category, Comment, PostFilters } from '@/types/post';
 
 export async function getPosts(filters: PostFilters = {}): Promise<{ success: boolean; data: Post[]; error?: string }> {
@@ -97,6 +98,18 @@ export async function toggleLikeAction(postId: string): Promise<{ success: boole
     await asegurarPerfilUsuario(user.id, user.email, user.user_metadata);
 
     const result = await alternarLikeQuery(postId, user.id);
+    if (result.liked) {
+      const post = await obtenerPostPorIdQuery(postId, user.id);
+      if (post && post.autorId !== user.id) {
+        await notificar({
+          usuarioId: post.autorId,
+          tipo: 'like',
+          titulo: 'A alguien le gustó tu publicación',
+          mensaje: post.titulo ?? undefined,
+          url: `/feed/${postId}`,
+        });
+      }
+    }
     revalidatePath('/feed');
     revalidatePath(`/feed/${postId}`);
 
@@ -122,6 +135,16 @@ export async function addCommentAction(postId: string, content: string): Promise
     }
 
     const comment = await agregarComentarioQuery(postId, user.id, content.trim());
+    const post = await obtenerPostPorIdQuery(postId, user.id);
+    if (post && post.autorId !== user.id) {
+      await notificar({
+        usuarioId: post.autorId,
+        tipo: 'comentario',
+        titulo: 'Nuevo comentario en tu publicación',
+        mensaje: content.trim().slice(0, 140),
+        url: `/feed/${postId}`,
+      });
+    }
     revalidatePath('/feed');
     revalidatePath(`/feed/${postId}`);
 
