@@ -1,6 +1,7 @@
-import { eq, ilike, or, and, desc, count } from 'drizzle-orm';
+import { eq, ilike, or, and, desc, count, inArray } from 'drizzle-orm';
 import { db } from '@/lib/db';
-import { perfiles } from '@/lib/db/schema';
+import { perfiles, roles, userRoles } from '@/lib/db/schema';
+import { ROLES } from '@/lib/rbac/roles';
 import type { NuevoPerfil, RolUsuario } from '@/lib/db/schema';
 
 export type { Perfil } from '@/lib/db/schema';
@@ -46,6 +47,7 @@ export async function asegurarPerfilUsuario(userId: string, email?: string, user
       .onConflictDoNothing()
       .returning();
 
+    if (nuevo) await asignarRol(userId, 'estudiante');
     return nuevo ?? (await getPerfilById(userId));
   } catch (err) {
     console.error('Error al asegurar perfil de usuario:', err);
@@ -108,11 +110,30 @@ export async function activarUsuario(id: string) {
   return row;
 }
 
+/** Deja al usuario con un unico rol. perfiles.rol se recalcula solo por trigger. */
 export async function cambiarRolUsuario(id: string, rol: RolUsuario) {
+  await db.transaction(async (tx) => {
+    const [rolDb] = await tx.select({ id: roles.id }).from(roles).where(eq(roles.nombre, ROLES[rol].nombre));
+    if (!rolDb) throw new Error(`El rol "${ROLES[rol].nombre}" no existe; corre pnpm seed:rbac y las migraciones.`);
+
+    await tx.delete(userRoles).where(eq(userRoles.userId, id));
+    await tx.insert(userRoles).values({ userId: id, roleId: rolDb.id });
+  });
+  return getPerfilById(id);
+}
+
+async function asignarRol(id: string, rol: RolUsuario) {
+  const [rolDb] = await db.select({ id: roles.id }).from(roles).where(eq(roles.nombre, ROLES[rol].nombre));
+  if (rolDb) await db.insert(userRoles).values({ userId: id, roleId: rolDb.id }).onConflictDoNothing();
+}
+
+/** Administradores activos; sirve para no dejar la plataforma sin ninguno. */
+export async function contarAdministradoresActivos() {
   const [row] = await db
-    .update(perfiles)
-    .set({ rol, updatedAt: new Date() })
-    .where(eq(perfiles.id, id))
-    .returning();
-  return row;
+    .select({ total: count() })
+    .from(userRoles)
+    .innerJoin(roles, eq(roles.id, userRoles.roleId))
+    .innerJoin(perfiles, eq(perfiles.id, userRoles.userId))
+    .where(and(inArray(roles.nombre, [ROLES.admin.nombre]), eq(perfiles.activo, true)));
+  return row?.total ?? 0;
 }

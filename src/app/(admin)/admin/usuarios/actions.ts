@@ -8,10 +8,11 @@ import {
   activarUsuario,
   desactivarUsuario,
   cambiarRolUsuario,
+  contarAdministradoresActivos,
   getPerfilById,
 } from '@/lib/db/queries/perfiles';
 import type { ActionResult } from '@/types';
-import type { RolUsuario } from '@/lib/db/schema';
+import { esRolUsuario } from '@/lib/rbac/roles';
 
 async function setBloqueoAuth(id: string, bloqueado: boolean) {
   const { error } = await createAdminClient().auth.admin.updateUserById(id, {
@@ -59,16 +60,27 @@ export async function desactivarUsuarioAction(id: string): Promise<ActionResult>
 
 export async function cambiarRolUsuarioAction(
   id: string,
-  rol: RolUsuario
+  rol: string
 ): Promise<ActionResult> {
-  const auth = await requirePermission('usuarios.edit');
+  const auth = await requirePermission('roles.edit');
   if (!auth.ok) return { success: false, error: auth.error };
+  if (!esRolUsuario(rol)) return { success: false, error: 'Rol no válido.' };
   if (auth.userId === id) return { success: false, error: 'No puedes cambiar tu propio rol.' };
 
   const antes = await getPerfilById(id);
-  await cambiarRolUsuario(id, rol);
+  if (!antes) return { success: false, error: 'Usuario no encontrado.' };
+  if (antes.rol === 'admin' && rol !== 'admin' && (await contarAdministradoresActivos()) <= 1) {
+    return { success: false, error: 'No se puede quitar el rol al último administrador.' };
+  }
+
+  try {
+    await cambiarRolUsuario(id, rol);
+  } catch (err) {
+    console.error('Error al cambiar el rol:', err);
+    return { success: false, error: 'No se pudo cambiar el rol.' };
+  }
   await logAudit(auth.userId, 'CAMBIAR_ROL_USUARIO', 'perfiles', id, {
-    antes: { rol: antes?.rol },
+    antes: { rol: antes.rol },
     despues: { rol },
   });
   revalidatePath('/admin/usuarios');

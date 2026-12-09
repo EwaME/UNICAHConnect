@@ -38,21 +38,18 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import type { Perfil } from '@/lib/db/queries/perfiles';
+import type { RolUsuario } from '@/lib/db/schema';
+import { ROL_LABEL, ROLES_ORDEN } from '@/lib/rbac/roles';
 import {
   activarUsuarioAction,
   desactivarUsuarioAction,
   cambiarRolUsuarioAction,
 } from './actions';
 
-const ROL_LABEL: Record<string, string> = {
-  estudiante: 'Estudiante',
-  docente: 'Docente',
-  admin: 'Administrador',
-};
-
 const ROL_VARIANT: Record<string, 'default' | 'secondary' | 'destructive'> = {
   estudiante: 'secondary',
   docente: 'default',
+  moderador: 'default',
   admin: 'destructive',
 };
 
@@ -89,7 +86,7 @@ export function UsuariosClient({ usuarios, total, busqueda, rolFiltro, currentUs
     }
   }
 
-  async function handleCambiarRol(id: string, rol: 'estudiante' | 'docente' | 'admin') {
+  async function handleCambiarRol(id: string, rol: RolUsuario) {
     const result = await cambiarRolUsuarioAction(id, rol);
     if (result.success) {
       toast.success('Rol actualizado.');
@@ -129,9 +126,11 @@ export function UsuariosClient({ usuarios, total, busqueda, rolFiltro, currentUs
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="todos">Todos los roles</SelectItem>
-            <SelectItem value="estudiante">Estudiante</SelectItem>
-            <SelectItem value="docente">Docente</SelectItem>
-            <SelectItem value="admin">Administrador</SelectItem>
+            {ROLES_ORDEN.map((rol) => (
+              <SelectItem key={rol} value={rol}>
+                {ROL_LABEL[rol]}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
         <Button
@@ -220,7 +219,7 @@ export function UsuariosClient({ usuarios, total, busqueda, rolFiltro, currentUs
                         <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
                           Cambiar rol
                         </DropdownMenuLabel>
-                        {(['estudiante', 'docente', 'admin'] as const).map((rol) => (
+                        {ROLES_ORDEN.map((rol) => (
                           <DropdownMenuItem
                             key={rol}
                             disabled={u.rol === rol}

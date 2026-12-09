@@ -1,10 +1,10 @@
 import { pgTable, uuid, text, boolean, integer, timestamp } from 'drizzle-orm/pg-core';
 
-export type RolUsuario = 'estudiante' | 'docente' | 'admin';
+export type RolUsuario = 'estudiante' | 'docente' | 'moderador' | 'admin';
 
-// 1:1 con auth.users de Supabase. El rol de plataforma (estudiante/docente/admin)
-// vive aquí para acceso rápido en UI; los permisos granulares del panel
-// admin siguen en user_roles → role_permissions (rbac.ts).
+// 1:1 con auth.users de Supabase. `rol` es una copia calculada por trigger desde
+// user_roles (única fuente de roles); no se escribe directamente. Los permisos
+// granulares salen de user_roles → role_permissions (rbac.ts).
 export const perfiles = pgTable('perfiles', {
   id: uuid('id').primaryKey(), // = auth.users.id, no autogenerado
   nombres: text('nombres').notNull(),

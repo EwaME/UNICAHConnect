@@ -26,11 +26,13 @@ import { cn } from '@/lib/utils';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
 import type { RolUsuario } from '@/lib/db/schema';
+import { ROL_LABEL } from '@/lib/rbac/roles';
 
 type Props = {
   displayName: string;
   avatarUrl: string | null;
   rol: RolUsuario;
+  puedeAdministrar: boolean;
   userId: string;
 };
 
@@ -40,7 +42,7 @@ const NAV_ITEMS = [
   { href: '/perfil', label: 'Mi Perfil', icon: User },
 ];
 
-export function PrivateNavbar({ displayName, avatarUrl, rol }: Props) {
+export function PrivateNavbar({ displayName, avatarUrl, rol, puedeAdministrar }: Props) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -93,7 +95,7 @@ export function PrivateNavbar({ displayName, avatarUrl, rol }: Props) {
         <div className="flex items-center gap-2">
           {/* Badge de rol */}
           <span className="hidden rounded-full bg-brand-primary/10 px-2.5 py-0.5 text-xs font-medium capitalize text-brand-primary sm:block">
-            {rol}
+            {ROL_LABEL[rol]}
           </span>
 
           {/* Menú usuario */}
@@ -116,7 +118,7 @@ export function PrivateNavbar({ displayName, avatarUrl, rol }: Props) {
                   <User className="mr-2 size-4" /> Mi Perfil
                 </Link>
               </DropdownMenuItem>
-              {rol === 'admin' && (
+              {puedeAdministrar && (
                 <DropdownMenuItem asChild>
                   <Link href="/admin">Panel Admin</Link>
                 </DropdownMenuItem>
@@ -149,7 +151,7 @@ export function PrivateNavbar({ displayName, avatarUrl, rol }: Props) {
                   </Avatar>
                   <div className="text-left">
                     <p className="text-sm font-medium">{displayName}</p>
-                    <p className="text-xs capitalize text-muted-foreground">{rol}</p>
+                    <p className="text-xs text-muted-foreground">{ROL_LABEL[rol]}</p>
                   </div>
                 </SheetTitle>
               </SheetHeader>
