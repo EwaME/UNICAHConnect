@@ -36,6 +36,13 @@
       "when": 1796798172176,
       "tag": "0004_graduados_notificaciones_errores",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796826175665,
+      "tag": "0005_limpiar_perfil_al_borrar_usuario",
+      "breakpoints": true
     }
   ]
 }
