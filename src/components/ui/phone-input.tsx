@@ -4,7 +4,8 @@ import * as React from 'react';
 import { cn } from '@/lib/utils';
 
 function formatPhone(raw: string): string {
-  const digits = raw.replace(/\D/g, '').slice(0, 8);
+  const local = raw.replace(/^\+?504[\s-]?/, '');
+  const digits = local.replace(/\D/g, '').slice(0, 8);
   if (!digits) return '+504 ';
   if (digits.length <= 4) return `+504 ${digits}`;
   return `+504 ${digits.slice(0, 4)}-${digits.slice(4)}`;
