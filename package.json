@@ -15,7 +15,10 @@
     "seed:content": "tsx scripts/seed-content.ts",
     "seed:content:add": "tsx scripts/seed-content-add-productos.ts",
     "update:contacto": "tsx scripts/update-configuracion-contacto.ts",
-    "seed:blog": "tsx scripts/seed-blog-posts.ts"
+    "seed:blog": "tsx scripts/seed-blog-posts.ts",
+    "backup": "tsx scripts/backup.ts",
+    "restore:verify": "tsx scripts/restore.ts verify",
+    "restore": "tsx scripts/restore.ts apply"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.5.1",

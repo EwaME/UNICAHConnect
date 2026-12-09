@@ -4,3 +4,6 @@ export * from "./usuarios";
 export * from "./events";
 export * from "./resources";
 export * from "./posts";
+export * from "./solicitudes";
+export * from "./notificaciones";
+export * from "./errores";

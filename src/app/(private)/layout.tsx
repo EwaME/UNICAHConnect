@@ -1,20 +1,24 @@
 import { redirect } from 'next/navigation';
-import { createClient } from '@/lib/supabase/server';
+import { getSessionUser } from '@/lib/auth/session';
 import { getPerfilById } from '@/lib/db/queries/perfiles';
+import { getUserPermissions, can } from '@/lib/rbac/get-user-permissions';
+import { contarNoLeidas } from '@/lib/db/queries/notificaciones';
 import { PrivateNavbar } from '@/components/layout/private-navbar';
 
 export default async function PrivateLayout({ children }: { children: React.ReactNode }) {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const { user, suspendido } = await getSessionUser();
 
   if (!user) redirect('/login');
+  if (suspendido) redirect('/cuenta-suspendida');
 
   // Bloquear acceso si el correo no está verificado
   if (!user.email_confirmed_at) redirect('/verificar');
 
-  const perfil = await getPerfilById(user.id);
+  const [perfil, permisos, noLeidas] = await Promise.all([
+    getPerfilById(user.id),
+    getUserPermissions(user.id),
+    contarNoLeidas(user.id).catch(() => 0),
+  ]);
 
   const displayName = perfil
     ? `${perfil.nombres} ${perfil.apellidos}`.trim()
@@ -26,7 +30,9 @@ export default async function PrivateLayout({ children }: { children: React.Reac
         displayName={displayName}
         avatarUrl={perfil?.avatarUrl ?? null}
         rol={perfil?.rol ?? 'estudiante'}
+        puedeAdministrar={can(permisos, 'dashboard.view')}
         userId={user.id}
+        noLeidas={noLeidas}
       />
       <main className="flex-1 mx-auto w-full max-w-6xl px-4 py-6 sm:px-8">
         {children}

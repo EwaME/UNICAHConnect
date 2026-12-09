@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 const PASOS = [
-  { num: '01', titulo: 'Regístrate', desc: 'Crea tu cuenta con tu correo @unicah.edu.hn' },
+  { num: '01', titulo: 'Regístrate', desc: 'Crea tu cuenta con tu correo @unicah.edu' },
   { num: '02', titulo: 'Completa tu perfil', desc: 'Agrega tu carrera, año y foto' },
   { num: '03', titulo: 'Explora', desc: 'Descubre publicaciones, eventos y recursos' },
   { num: '04', titulo: 'Conéctate', desc: 'Interactúa con la comunidad del campus' },

@@ -1,7 +1,6 @@
 import 'server-only';
-import { createClient } from '@/lib/supabase/server';
+import { getSessionUser } from '@/lib/auth/session';
 import { getUserPermissions, can } from './get-user-permissions';
-import { hasDevBypassSession } from './dev-bypass';
 
 type AuthSuccess = { ok: true; userId: string };
 type AuthFailure = { ok: false; error: string };
@@ -16,20 +15,14 @@ export type RequirePermissionResult = AuthSuccess | AuthFailure;
  * No lanza excepciones: el llamador maneja el flujo con un if.
  */
 export async function requirePermission(slug: string): Promise<RequirePermissionResult> {
-  if (await hasDevBypassSession()) {
-    return { ok: true, userId: 'dev-user' };
-  }
-
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-      error,
-    } = await supabase.auth.getUser();
+    const { user, suspendido } = await getSessionUser();
 
-    if (error || !user) {
+    if (!user) {
       return { ok: false, error: 'No autenticado. Por favor, inicia sesion.' };
     }
+
+    if (suspendido) return { ok: false, error: 'Tu cuenta está suspendida.' };
 
     const perms = await getUserPermissions(user.id);
     if (!can(perms, slug)) {

@@ -5,36 +5,43 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1785773993565,
-      "tag": "0000_free_eternity",
+      "when": 1796793638734,
+      "tag": "0000_base",
       "breakpoints": true
     },
     {
       "idx": 1,
       "version": "7",
-      "when": 1785781386185,
-      "tag": "0001_fat_pyro",
+      "when": 1796793644462,
+      "tag": "0001_seguridad",
       "breakpoints": true
     },
     {
       "idx": 2,
       "version": "7",
-      "when": 1785879793002,
-      "tag": "0002_windy_spyke",
+      "when": 1796796839297,
+      "tag": "0002_dominio_unicah_edu",
       "breakpoints": true
     },
     {
       "idx": 3,
       "version": "7",
-      "when": 1785899810132,
-      "tag": "0003_eventos_recursos",
+      "when": 1796797628379,
+      "tag": "0003_roles_unificados",
       "breakpoints": true
     },
     {
       "idx": 4,
       "version": "7",
-      "when": 1785899900000,
-      "tag": "0004_event_resource_storage",
+      "when": 1796798172176,
+      "tag": "0004_graduados_notificaciones_errores",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796826175665,
+      "tag": "0005_limpiar_perfil_al_borrar_usuario",
       "breakpoints": true
     }
   ]

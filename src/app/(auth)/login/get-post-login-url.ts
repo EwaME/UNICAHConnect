@@ -1,7 +1,7 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
-import { getPerfilById } from '@/lib/db/queries/perfiles';
+import { getUserPermissions, can } from '@/lib/rbac/get-user-permissions';
 
 export async function getPostLoginUrl(): Promise<string> {
   try {
@@ -10,8 +10,8 @@ export async function getPostLoginUrl(): Promise<string> {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) return '/dashboard';
-    const perfil = await getPerfilById(user.id);
-    return perfil?.rol === 'admin' ? '/admin' : '/dashboard';
+    const permisos = await getUserPermissions(user.id);
+    return can(permisos, 'dashboard.view') ? '/admin' : '/dashboard';
   } catch {
     return '/dashboard';
   }

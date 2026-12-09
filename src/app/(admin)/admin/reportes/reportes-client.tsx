@@ -4,6 +4,8 @@ import { Users, FileText, Calendar, BookOpen } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
+import type { RolUsuario } from '@/lib/db/schema';
+import { ROL_LABEL } from '@/lib/rbac/roles';
 
 type Resumen = {
   totalUsuarios: number;
@@ -20,12 +22,6 @@ type ReportesClientProps = {
   publicacionesPorCategoria: { categoria: string | null; total: number }[];
   recursosMasDescargados: { id: string; titulo: string; descargas: number }[];
   eventosConMasInscritos: { id: string; titulo: string; inscritos: number }[];
-};
-
-const ROL_LABEL: Record<string, string> = {
-  estudiante: 'Estudiante',
-  docente: 'Docente',
-  admin: 'Administrador',
 };
 
 export function ReportesClient({
@@ -88,7 +84,7 @@ export function ReportesClient({
                     usuariosPorRol.map((r) => (
                       <TableRow key={r.rol}>
                         <TableCell>
-                          <Badge variant="secondary">{ROL_LABEL[r.rol] ?? r.rol}</Badge>
+                          <Badge variant="secondary">{ROL_LABEL[r.rol as RolUsuario] ?? r.rol}</Badge>
                         </TableCell>
                         <TableCell className="text-right font-medium">{r.total}</TableCell>
                       </TableRow>

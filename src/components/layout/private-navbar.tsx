@@ -11,6 +11,7 @@ import {
   LogOut,
   ChevronDown,
   FileText,
+  Bell,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -26,12 +27,15 @@ import { cn } from '@/lib/utils';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
 import type { RolUsuario } from '@/lib/db/schema';
+import { ROL_LABEL } from '@/lib/rbac/roles';
 
 type Props = {
   displayName: string;
   avatarUrl: string | null;
   rol: RolUsuario;
+  puedeAdministrar: boolean;
   userId: string;
+  noLeidas: number;
 };
 
 const NAV_ITEMS = [
@@ -40,7 +44,7 @@ const NAV_ITEMS = [
   { href: '/perfil', label: 'Mi Perfil', icon: User },
 ];
 
-export function PrivateNavbar({ displayName, avatarUrl, rol }: Props) {
+export function PrivateNavbar({ displayName, avatarUrl, rol, puedeAdministrar, noLeidas }: Props) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -93,8 +97,22 @@ export function PrivateNavbar({ displayName, avatarUrl, rol }: Props) {
         <div className="flex items-center gap-2">
           {/* Badge de rol */}
           <span className="hidden rounded-full bg-brand-primary/10 px-2.5 py-0.5 text-xs font-medium capitalize text-brand-primary sm:block">
-            {rol}
+            {ROL_LABEL[rol]}
           </span>
+
+          <Button variant="ghost" size="icon" className="relative" asChild>
+            <Link
+              href="/notificaciones"
+              aria-label={noLeidas > 0 ? `Notificaciones, ${noLeidas} sin leer` : 'Notificaciones'}
+            >
+              <Bell className="size-5" />
+              {noLeidas > 0 && (
+                <span className="absolute -right-0.5 -top-0.5 flex min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold leading-4 text-white">
+                  {noLeidas > 9 ? '9+' : noLeidas}
+                </span>
+              )}
+            </Link>
+          </Button>
 
           {/* Menú usuario */}
           <DropdownMenu>
@@ -116,7 +134,7 @@ export function PrivateNavbar({ displayName, avatarUrl, rol }: Props) {
                   <User className="mr-2 size-4" /> Mi Perfil
                 </Link>
               </DropdownMenuItem>
-              {rol === 'admin' && (
+              {puedeAdministrar && (
                 <DropdownMenuItem asChild>
                   <Link href="/admin">Panel Admin</Link>
                 </DropdownMenuItem>
@@ -149,7 +167,7 @@ export function PrivateNavbar({ displayName, avatarUrl, rol }: Props) {
                   </Avatar>
                   <div className="text-left">
                     <p className="text-sm font-medium">{displayName}</p>
-                    <p className="text-xs capitalize text-muted-foreground">{rol}</p>
+                    <p className="text-xs text-muted-foreground">{ROL_LABEL[rol]}</p>
                   </div>
                 </SheetTitle>
               </SheetHeader>

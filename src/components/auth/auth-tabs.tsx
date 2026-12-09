@@ -91,6 +91,12 @@ export function AuthTabs({ defaultTab = 'login' }: { defaultTab?: Tab }) {
           </>
         )}
       </p>
+      <p className="text-center text-sm text-muted-foreground">
+        ¿Eres graduado sin correo institucional?{' '}
+        <Link href="/solicitar-acceso" className="font-medium text-brand-primary hover:text-brand-primary-hover">
+          Solicita acceso
+        </Link>
+      </p>
     </div>
   );
 }

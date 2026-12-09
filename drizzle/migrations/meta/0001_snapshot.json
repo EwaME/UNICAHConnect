@@ -1,6 +1,6 @@
 {
-  "id": "040d1e33-dd4f-46c1-a2a1-e7862356cf2b",
-  "prevId": "2ec782b9-7ac1-4fa7-a9f0-4e226caee4a5",
+  "id": "7887c8df-de54-4c01-9c06-c4e7c556b2d2",
+  "prevId": "dbd4cee6-b078-4258-a450-1a8e2db20b90",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -46,10 +46,10 @@
       "uniqueConstraints": {
         "permissions_slug_unique": {
           "name": "permissions_slug_unique",
-          "nullsNotDistinct": false,
           "columns": [
             "slug"
-          ]
+          ],
+          "nullsNotDistinct": false
         }
       },
       "policies": {},
@@ -78,28 +78,28 @@
         "role_permissions_role_id_roles_id_fk": {
           "name": "role_permissions_role_id_roles_id_fk",
           "tableFrom": "role_permissions",
-          "tableTo": "roles",
           "columnsFrom": [
             "role_id"
           ],
+          "tableTo": "roles",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
         "role_permissions_permission_id_permissions_id_fk": {
           "name": "role_permissions_permission_id_permissions_id_fk",
           "tableFrom": "role_permissions",
-          "tableTo": "permissions",
           "columnsFrom": [
             "permission_id"
           ],
+          "tableTo": "permissions",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -153,10 +153,10 @@
       "uniqueConstraints": {
         "roles_nombre_unique": {
           "name": "roles_nombre_unique",
-          "nullsNotDistinct": false,
           "columns": [
             "nombre"
-          ]
+          ],
+          "nullsNotDistinct": false
         }
       },
       "policies": {},
@@ -185,15 +185,15 @@
         "user_roles_role_id_roles_id_fk": {
           "name": "user_roles_role_id_roles_id_fk",
           "tableFrom": "user_roles",
-          "tableTo": "roles",
           "columnsFrom": [
             "role_id"
           ],
+          "tableTo": "roles",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {
@@ -293,13 +293,19 @@
           "name": "nombres",
           "type": "text",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "apellidos": {
           "name": "apellidos",
           "type": "text",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
+        },
+        "correo_institucional": {
+          "name": "correo_institucional",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
         },
         "telefono": {
           "name": "telefono",
@@ -313,77 +319,43 @@
           "primaryKey": false,
           "notNull": false
         },
-        "activo": {
-          "name": "activo",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.categorias": {
-      "name": "categorias",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "nombre": {
-          "name": "nombre",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "slug": {
-          "name": "slug",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "descripcion": {
-          "name": "descripcion",
+        "numero_cuenta": {
+          "name": "numero_cuenta",
           "type": "text",
           "primaryKey": false,
           "notNull": false
         },
-        "imagen_url": {
-          "name": "imagen_url",
+        "carrera": {
+          "name": "carrera",
           "type": "text",
           "primaryKey": false,
           "notNull": false
         },
-        "orden": {
-          "name": "orden",
+        "año_academico": {
+          "name": "año_academico",
           "type": "integer",
           "primaryKey": false,
+          "notNull": false
+        },
+        "biografia": {
+          "name": "biografia",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "campus": {
+          "name": "campus",
+          "type": "text",
+          "primaryKey": false,
           "notNull": true,
-          "default": 0
+          "default": "'Dios Espíritu Santo'"
+        },
+        "rol": {
+          "name": "rol",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'estudiante'"
         },
         "activo": {
           "name": "activo",
@@ -411,87 +383,20 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "categorias_nombre_unique": {
-          "name": "categorias_nombre_unique",
-          "nullsNotDistinct": false,
+        "perfiles_correo_institucional_unique": {
+          "name": "perfiles_correo_institucional_unique",
           "columns": [
-            "nombre"
-          ]
-        },
-        "categorias_slug_unique": {
-          "name": "categorias_slug_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "slug"
-          ]
+            "correo_institucional"
+          ],
+          "nullsNotDistinct": false
         }
       },
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.producto_etiqueta_relaciones": {
-      "name": "producto_etiqueta_relaciones",
-      "schema": "",
-      "columns": {
-        "producto_id": {
-          "name": "producto_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "etiqueta_id": {
-          "name": "etiqueta_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "producto_etiqueta_relaciones_producto_id_productos_id_fk": {
-          "name": "producto_etiqueta_relaciones_producto_id_productos_id_fk",
-          "tableFrom": "producto_etiqueta_relaciones",
-          "tableTo": "productos",
-          "columnsFrom": [
-            "producto_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "producto_etiqueta_relaciones_etiqueta_id_producto_etiquetas_id_fk": {
-          "name": "producto_etiqueta_relaciones_etiqueta_id_producto_etiquetas_id_fk",
-          "tableFrom": "producto_etiqueta_relaciones",
-          "tableTo": "producto_etiquetas",
-          "columnsFrom": [
-            "etiqueta_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "producto_etiqueta_relaciones_producto_id_etiqueta_id_pk": {
-          "name": "producto_etiqueta_relaciones_producto_id_etiqueta_id_pk",
-          "columns": [
-            "producto_id",
-            "etiqueta_id"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.producto_etiquetas": {
-      "name": "producto_etiquetas",
+    "public.event_registrations": {
+      "name": "event_registrations",
       "schema": "",
       "columns": {
         "id": {
@@ -501,8 +406,263 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "nombre": {
-          "name": "nombre",
+        "event_id": {
+          "name": "event_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "registered_at": {
+          "name": "registered_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "status": {
+          "name": "status",
+          "type": "event_registration_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'confirmed'"
+        }
+      },
+      "indexes": {
+        "event_registrations_event_id_idx": {
+          "name": "event_registrations_event_id_idx",
+          "columns": [
+            {
+              "expression": "event_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "event_registrations_user_id_idx": {
+          "name": "event_registrations_user_id_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "event_registrations_event_id_events_id_fk": {
+          "name": "event_registrations_event_id_events_id_fk",
+          "tableFrom": "event_registrations",
+          "columnsFrom": [
+            "event_id"
+          ],
+          "tableTo": "events",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "event_registrations_user_id_perfiles_id_fk": {
+          "name": "event_registrations_user_id_perfiles_id_fk",
+          "tableFrom": "event_registrations",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "tableTo": "perfiles",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "event_registrations_event_id_user_id_unique": {
+          "name": "event_registrations_event_id_user_id_unique",
+          "columns": [
+            "event_id",
+            "user_id"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.events": {
+      "name": "events",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "category": {
+          "name": "category",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "location": {
+          "name": "location",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "start_at": {
+          "name": "start_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "end_at": {
+          "name": "end_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "capacity": {
+          "name": "capacity",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "image_url": {
+          "name": "image_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_by": {
+          "name": "created_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "event_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'published'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "events_start_at_idx": {
+          "name": "events_start_at_idx",
+          "columns": [
+            {
+              "expression": "start_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "events_status_idx": {
+          "name": "events_status_idx",
+          "columns": [
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "events_created_by_perfiles_id_fk": {
+          "name": "events_created_by_perfiles_id_fk",
+          "tableFrom": "events",
+          "columnsFrom": [
+            "created_by"
+          ],
+          "tableTo": "perfiles",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.resource_categories": {
+      "name": "resource_categories",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "name": {
+          "name": "name",
           "type": "text",
           "primaryKey": false,
           "notNull": true
@@ -525,27 +685,27 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "producto_etiquetas_nombre_unique": {
-          "name": "producto_etiquetas_nombre_unique",
-          "nullsNotDistinct": false,
+        "resource_categories_name_unique": {
+          "name": "resource_categories_name_unique",
           "columns": [
-            "nombre"
-          ]
+            "name"
+          ],
+          "nullsNotDistinct": false
         },
-        "producto_etiquetas_slug_unique": {
-          "name": "producto_etiquetas_slug_unique",
-          "nullsNotDistinct": false,
+        "resource_categories_slug_unique": {
+          "name": "resource_categories_slug_unique",
           "columns": [
             "slug"
-          ]
+          ],
+          "nullsNotDistinct": false
         }
       },
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.producto_imagenes": {
-      "name": "producto_imagenes",
+    "public.resources": {
+      "name": "resources",
       "schema": "",
       "columns": {
         "id": {
@@ -555,256 +715,63 @@
           "notNull": true,
           "default": "gen_random_uuid()"
         },
-        "producto_id": {
-          "name": "producto_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "url": {
-          "name": "url",
+        "title": {
+          "name": "title",
           "type": "text",
           "primaryKey": false,
           "notNull": true
         },
-        "alt": {
-          "name": "alt",
+        "description": {
+          "name": "description",
           "type": "text",
           "primaryKey": false,
           "notNull": false
         },
-        "principal": {
-          "name": "principal",
-          "type": "boolean",
+        "subject": {
+          "name": "subject",
+          "type": "text",
           "primaryKey": false,
-          "notNull": true,
-          "default": false
+          "notNull": false
         },
-        "orden": {
-          "name": "orden",
+        "category_id": {
+          "name": "category_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "file_url": {
+          "name": "file_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "file_type": {
+          "name": "file_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "file_size": {
+          "name": "file_size",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "uploaded_by": {
+          "name": "uploaded_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "downloads_count": {
+          "name": "downloads_count",
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
           "default": 0
         },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "producto_imagenes_producto_id_productos_id_fk": {
-          "name": "producto_imagenes_producto_id_productos_id_fk",
-          "tableFrom": "producto_imagenes",
-          "tableTo": "productos",
-          "columnsFrom": [
-            "producto_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.producto_opciones": {
-      "name": "producto_opciones",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "producto_id": {
-          "name": "producto_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "nombre": {
-          "name": "nombre",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "valor": {
-          "name": "valor",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "incremento_precio": {
-          "name": "incremento_precio",
-          "type": "numeric(10, 2)",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        },
-        "orden": {
-          "name": "orden",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "producto_opciones_producto_id_productos_id_fk": {
-          "name": "producto_opciones_producto_id_productos_id_fk",
-          "tableFrom": "producto_opciones",
-          "tableTo": "productos",
-          "columnsFrom": [
-            "producto_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.producto_relacionados": {
-      "name": "producto_relacionados",
-      "schema": "",
-      "columns": {
-        "producto_id": {
-          "name": "producto_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "producto_relacionado_id": {
-          "name": "producto_relacionado_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "producto_relacionados_producto_id_productos_id_fk": {
-          "name": "producto_relacionados_producto_id_productos_id_fk",
-          "tableFrom": "producto_relacionados",
-          "tableTo": "productos",
-          "columnsFrom": [
-            "producto_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "producto_relacionados_producto_relacionado_id_productos_id_fk": {
-          "name": "producto_relacionados_producto_relacionado_id_productos_id_fk",
-          "tableFrom": "producto_relacionados",
-          "tableTo": "productos",
-          "columnsFrom": [
-            "producto_relacionado_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "producto_relacionados_producto_id_producto_relacionado_id_pk": {
-          "name": "producto_relacionados_producto_id_producto_relacionado_id_pk",
-          "columns": [
-            "producto_id",
-            "producto_relacionado_id"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.productos": {
-      "name": "productos",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "categoria_id": {
-          "name": "categoria_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "nombre": {
-          "name": "nombre",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "slug": {
-          "name": "slug",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "descripcion_corta": {
-          "name": "descripcion_corta",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "descripcion": {
-          "name": "descripcion",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "precio_desde": {
-          "name": "precio_desde",
-          "type": "numeric(10, 2)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "tiempo_entrega": {
-          "name": "tiempo_entrega",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "destacado": {
-          "name": "destacado",
+        "is_featured": {
+          "name": "is_featured",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,
@@ -817,18 +784,6 @@
           "notNull": true,
           "default": true
         },
-        "seo_title": {
-          "name": "seo_title",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "seo_description": {
-          "name": "seo_description",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -844,38 +799,89 @@
           "default": "now()"
         }
       },
-      "indexes": {},
-      "foreignKeys": {
-        "productos_categoria_id_categorias_id_fk": {
-          "name": "productos_categoria_id_categorias_id_fk",
-          "tableFrom": "productos",
-          "tableTo": "categorias",
-          "columnsFrom": [
-            "categoria_id"
+      "indexes": {
+        "resources_category_id_idx": {
+          "name": "resources_category_id_idx",
+          "columns": [
+            {
+              "expression": "category_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
           ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "resources_uploaded_by_idx": {
+          "name": "resources_uploaded_by_idx",
+          "columns": [
+            {
+              "expression": "uploaded_by",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        },
+        "resources_is_featured_idx": {
+          "name": "resources_is_featured_idx",
+          "columns": [
+            {
+              "expression": "is_featured",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "resources_category_id_resource_categories_id_fk": {
+          "name": "resources_category_id_resource_categories_id_fk",
+          "tableFrom": "resources",
+          "columnsFrom": [
+            "category_id"
+          ],
+          "tableTo": "resource_categories",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        },
+        "resources_uploaded_by_perfiles_id_fk": {
+          "name": "resources_uploaded_by_perfiles_id_fk",
+          "tableFrom": "resources",
+          "columnsFrom": [
+            "uploaded_by"
+          ],
+          "tableTo": "perfiles",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "productos_slug_unique": {
-          "name": "productos_slug_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "slug"
-          ]
-        }
-      },
+      "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.blog_categorias": {
-      "name": "blog_categorias",
+    "public.categorias_posts": {
+      "name": "categorias_posts",
       "schema": "",
       "columns": {
         "id": {
@@ -903,13 +909,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "orden": {
-          "name": "orden",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        },
         "activo": {
           "name": "activo",
           "type": "boolean",
@@ -923,111 +922,37 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
         }
       },
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "blog_categorias_nombre_unique": {
-          "name": "blog_categorias_nombre_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "nombre"
-          ]
-        },
-        "blog_categorias_slug_unique": {
-          "name": "blog_categorias_slug_unique",
-          "nullsNotDistinct": false,
+        "categorias_posts_slug_unique": {
+          "name": "categorias_posts_slug_unique",
           "columns": [
             "slug"
-          ]
+          ],
+          "nullsNotDistinct": false
         }
       },
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.blog_post_tags": {
-      "name": "blog_post_tags",
+    "public.comentarios_posts": {
+      "name": "comentarios_posts",
       "schema": "",
       "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
         "post_id": {
           "name": "post_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "tag_id": {
-          "name": "tag_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "blog_post_tags_post_id_blog_posts_id_fk": {
-          "name": "blog_post_tags_post_id_blog_posts_id_fk",
-          "tableFrom": "blog_post_tags",
-          "tableTo": "blog_posts",
-          "columnsFrom": [
-            "post_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "blog_post_tags_tag_id_blog_tags_id_fk": {
-          "name": "blog_post_tags_tag_id_blog_tags_id_fk",
-          "tableFrom": "blog_post_tags",
-          "tableTo": "blog_tags",
-          "columnsFrom": [
-            "tag_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "blog_post_tags_post_id_tag_id_pk": {
-          "name": "blog_post_tags_post_id_tag_id_pk",
-          "columns": [
-            "post_id",
-            "tag_id"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.blog_posts": {
-      "name": "blog_posts",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "categoria_id": {
-          "name": "categoria_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -1036,22 +961,156 @@
           "name": "autor_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
+        },
+        "contenido": {
+          "name": "contenido",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "borrado": {
+          "name": "borrado",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "comentarios_posts_post_id_posts_id_fk": {
+          "name": "comentarios_posts_post_id_posts_id_fk",
+          "tableFrom": "comentarios_posts",
+          "columnsFrom": [
+            "post_id"
+          ],
+          "tableTo": "posts",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "comentarios_posts_autor_id_perfiles_id_fk": {
+          "name": "comentarios_posts_autor_id_perfiles_id_fk",
+          "tableFrom": "comentarios_posts",
+          "columnsFrom": [
+            "autor_id"
+          ],
+          "tableTo": "perfiles",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.likes_posts": {
+      "name": "likes_posts",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "post_id": {
+          "name": "post_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "usuario_id": {
+          "name": "usuario_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "likes_posts_post_id_posts_id_fk": {
+          "name": "likes_posts_post_id_posts_id_fk",
+          "tableFrom": "likes_posts",
+          "columnsFrom": [
+            "post_id"
+          ],
+          "tableTo": "posts",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        },
+        "likes_posts_usuario_id_perfiles_id_fk": {
+          "name": "likes_posts_usuario_id_perfiles_id_fk",
+          "tableFrom": "likes_posts",
+          "columnsFrom": [
+            "usuario_id"
+          ],
+          "tableTo": "perfiles",
+          "columnsTo": [
+            "id"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.posts": {
+      "name": "posts",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "autor_id": {
+          "name": "autor_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
         },
         "titulo": {
           "name": "titulo",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "slug": {
-          "name": "slug",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "resumen": {
-          "name": "resumen",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -1062,402 +1121,25 @@
           "primaryKey": false,
           "notNull": true
         },
-        "imagen_portada": {
-          "name": "imagen_portada",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "tiempo_lectura": {
-          "name": "tiempo_lectura",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "publicado": {
-          "name": "publicado",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
-        "fecha_publicacion": {
-          "name": "fecha_publicacion",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "seo_title": {
-          "name": "seo_title",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "seo_description": {
-          "name": "seo_description",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "activo": {
-          "name": "activo",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "blog_posts_categoria_id_blog_categorias_id_fk": {
-          "name": "blog_posts_categoria_id_blog_categorias_id_fk",
-          "tableFrom": "blog_posts",
-          "tableTo": "blog_categorias",
-          "columnsFrom": [
-            "categoria_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "blog_posts_autor_id_perfiles_id_fk": {
-          "name": "blog_posts_autor_id_perfiles_id_fk",
-          "tableFrom": "blog_posts",
-          "tableTo": "perfiles",
-          "columnsFrom": [
-            "autor_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "blog_posts_slug_unique": {
-          "name": "blog_posts_slug_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "slug"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.blog_relacionados": {
-      "name": "blog_relacionados",
-      "schema": "",
-      "columns": {
-        "post_id": {
-          "name": "post_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "post_relacionado_id": {
-          "name": "post_relacionado_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "blog_relacionados_post_id_blog_posts_id_fk": {
-          "name": "blog_relacionados_post_id_blog_posts_id_fk",
-          "tableFrom": "blog_relacionados",
-          "tableTo": "blog_posts",
-          "columnsFrom": [
-            "post_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        },
-        "blog_relacionados_post_relacionado_id_blog_posts_id_fk": {
-          "name": "blog_relacionados_post_relacionado_id_blog_posts_id_fk",
-          "tableFrom": "blog_relacionados",
-          "tableTo": "blog_posts",
-          "columnsFrom": [
-            "post_relacionado_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "blog_relacionados_post_id_post_relacionado_id_pk": {
-          "name": "blog_relacionados_post_id_post_relacionado_id_pk",
-          "columns": [
-            "post_id",
-            "post_relacionado_id"
-          ]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.blog_tags": {
-      "name": "blog_tags",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "nombre": {
-          "name": "nombre",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "slug": {
-          "name": "slug",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "blog_tags_nombre_unique": {
-          "name": "blog_tags_nombre_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "nombre"
-          ]
-        },
-        "blog_tags_slug_unique": {
-          "name": "blog_tags_slug_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "slug"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.galeria": {
-      "name": "galeria",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "titulo": {
-          "name": "titulo",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "slug": {
-          "name": "slug",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "descripcion": {
-          "name": "descripcion",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "imagen_url": {
           "name": "imagen_url",
           "type": "text",
           "primaryKey": false,
-          "notNull": true
+          "notNull": false
         },
-        "categoria": {
-          "name": "categoria",
-          "type": "text",
+        "categoria_id": {
+          "name": "categoria_id",
+          "type": "uuid",
           "primaryKey": false,
           "notNull": false
         },
-        "destacado": {
-          "name": "destacado",
+        "borrado": {
+          "name": "borrado",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,
           "default": false
         },
-        "activo": {
-          "name": "activo",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "galeria_slug_unique": {
-          "name": "galeria_slug_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "slug"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.clientes": {
-      "name": "clientes",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "nombre": {
-          "name": "nombre",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "telefono": {
-          "name": "telefono",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "email": {
-          "name": "email",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.cotizaciones": {
-      "name": "cotizaciones",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "solicitud_id": {
-          "name": "solicitud_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "subtotal": {
-          "name": "subtotal",
-          "type": "numeric(10, 2)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "descuento": {
-          "name": "descuento",
-          "type": "numeric(10, 2)",
-          "primaryKey": false,
-          "notNull": false,
-          "default": 0
-        },
-        "total": {
-          "name": "total",
-          "type": "numeric(10, 2)",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "observaciones": {
-          "name": "observaciones",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -1475,604 +1157,65 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "cotizaciones_solicitud_id_solicitudes_id_fk": {
-          "name": "cotizaciones_solicitud_id_solicitudes_id_fk",
-          "tableFrom": "cotizaciones",
-          "tableTo": "solicitudes",
+        "posts_autor_id_perfiles_id_fk": {
+          "name": "posts_autor_id_perfiles_id_fk",
+          "tableFrom": "posts",
           "columnsFrom": [
-            "solicitud_id"
+            "autor_id"
           ],
+          "tableTo": "perfiles",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "cotizaciones_solicitud_id_unique": {
-          "name": "cotizaciones_solicitud_id_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "solicitud_id"
-          ]
-        }
-      },
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.mensajes_contacto": {
-      "name": "mensajes_contacto",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
+          "onUpdate": "no action",
+          "onDelete": "cascade"
         },
-        "nombre": {
-          "name": "nombre",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "email": {
-          "name": "email",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "telefono": {
-          "name": "telefono",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "asunto": {
-          "name": "asunto",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "mensaje": {
-          "name": "mensaje",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "estado": {
-          "name": "estado",
-          "type": "mensaje_estado",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'nuevo'"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.solicitud_adjuntos": {
-      "name": "solicitud_adjuntos",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "solicitud_id": {
-          "name": "solicitud_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "url": {
-          "name": "url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "nombre": {
-          "name": "nombre",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "solicitud_adjuntos_solicitud_id_solicitudes_id_fk": {
-          "name": "solicitud_adjuntos_solicitud_id_solicitudes_id_fk",
-          "tableFrom": "solicitud_adjuntos",
-          "tableTo": "solicitudes",
+        "posts_categoria_id_categorias_posts_id_fk": {
+          "name": "posts_categoria_id_categorias_posts_id_fk",
+          "tableFrom": "posts",
           "columnsFrom": [
-            "solicitud_id"
+            "categoria_id"
           ],
+          "tableTo": "categorias_posts",
           "columnsTo": [
             "id"
           ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
+          "onUpdate": "no action",
+          "onDelete": "set null"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.solicitudes": {
-      "name": "solicitudes",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "cliente_id": {
-          "name": "cliente_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "producto_id": {
-          "name": "producto_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "asunto": {
-          "name": "asunto",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "descripcion": {
-          "name": "descripcion",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "estado": {
-          "name": "estado",
-          "type": "solicitud_estado",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'pendiente'"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "solicitudes_cliente_id_clientes_id_fk": {
-          "name": "solicitudes_cliente_id_clientes_id_fk",
-          "tableFrom": "solicitudes",
-          "tableTo": "clientes",
-          "columnsFrom": [
-            "cliente_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "restrict",
-          "onUpdate": "no action"
-        },
-        "solicitudes_producto_id_productos_id_fk": {
-          "name": "solicitudes_producto_id_productos_id_fk",
-          "tableFrom": "solicitudes",
-          "tableTo": "productos",
-          "columnsFrom": [
-            "producto_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.testimonios": {
-      "name": "testimonios",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "nombre_cliente": {
-          "name": "nombre_cliente",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "rol": {
-          "name": "rol",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "texto": {
-          "name": "texto",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "estrellas": {
-          "name": "estrellas",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "destacado": {
-          "name": "destacado",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": false
-        },
-        "activo": {
-          "name": "activo",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.configuracion": {
-      "name": "configuracion",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "nombre_negocio": {
-          "name": "nombre_negocio",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "slogan": {
-          "name": "slogan",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "descripcion": {
-          "name": "descripcion",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "telefono": {
-          "name": "telefono",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "email": {
-          "name": "email",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "direccion": {
-          "name": "direccion",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "horario": {
-          "name": "horario",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "facebook": {
-          "name": "facebook",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "instagram": {
-          "name": "instagram",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "tiktok": {
-          "name": "tiktok",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "whatsapp": {
-          "name": "whatsapp",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "logo_url": {
-          "name": "logo_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "favicon_url": {
-          "name": "favicon_url",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "seo_title_default": {
-          "name": "seo_title_default",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "seo_description_default": {
-          "name": "seo_description_default",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.faq": {
-      "name": "faq",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "producto_id": {
-          "name": "producto_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "pregunta": {
-          "name": "pregunta",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "respuesta": {
-          "name": "respuesta",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "orden": {
-          "name": "orden",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        },
-        "publicado": {
-          "name": "publicado",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "faq_producto_id_productos_id_fk": {
-          "name": "faq_producto_id_productos_id_fk",
-          "tableFrom": "faq",
-          "tableTo": "productos",
-          "columnsFrom": [
-            "producto_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.redirecciones_seo": {
-      "name": "redirecciones_seo",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "uuid",
-          "primaryKey": true,
-          "notNull": true,
-          "default": "gen_random_uuid()"
-        },
-        "url_anterior": {
-          "name": "url_anterior",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "url_nueva": {
-          "name": "url_nueva",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "codigo_estado": {
-          "name": "codigo_estado",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 301
-        },
-        "activo": {
-          "name": "activo",
-          "type": "boolean",
-          "primaryKey": false,
-          "notNull": true,
-          "default": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "redirecciones_seo_url_anterior_unique": {
-          "name": "redirecciones_seo_url_anterior_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "url_anterior"
-          ]
-        }
-      },
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
     }
   },
   "enums": {
-    "public.mensaje_estado": {
-      "name": "mensaje_estado",
+    "public.event_registration_status": {
+      "name": "event_registration_status",
       "schema": "public",
       "values": [
-        "nuevo",
-        "leido",
-        "respondido",
-        "archivado"
+        "confirmed",
+        "cancelled",
+        "waitlisted"
       ]
     },
-    "public.solicitud_estado": {
-      "name": "solicitud_estado",
+    "public.event_status": {
+      "name": "event_status",
       "schema": "public",
       "values": [
-        "pendiente",
-        "en_revision",
-        "cotizada",
-        "aceptada",
-        "rechazada",
-        "finalizada"
+        "draft",
+        "published",
+        "cancelled"
       ]
     }
   },
   "schemas": {},
+  "views": {},
   "sequences": {},
   "roles": {},
   "policies": {},
-  "views": {},
   "_meta": {
     "columns": {},
     "schemas": {},

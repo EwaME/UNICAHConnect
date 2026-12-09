@@ -27,6 +27,8 @@ export const PERMISSIONS: PermissionDef[] = [
   ...fullCrud('usuarios', 'Usuarios'),
   ...fullCrud('roles', 'Roles y Permisos'),
   ...viewOnly('auditorias', 'Auditorías'),
+  ...viewEdit('solicitudes', 'Solicitudes de acceso'),
+  ...viewOnly('errores', 'Errores de la aplicación'),
 
   // Integrante 2 — Publicaciones y Feed
   ...fullCrud('publicaciones', 'Publicaciones'),

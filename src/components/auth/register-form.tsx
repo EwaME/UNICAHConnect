@@ -15,6 +15,7 @@ import { PasswordStrength } from '@/components/ui/password-strength';
 import { PhoneInput } from '@/components/ui/phone-input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { createClient } from '@/lib/supabase/client';
+import { DOMINIO_INSTITUCIONAL } from '@/config/auth';
 import { registroSchema, type RegistroInput } from '@/lib/validations/auth';
 import { CARRERAS_UNICAH } from '@/lib/validations/perfil';
 
@@ -40,8 +41,8 @@ export function RegisterForm() {
 
     const supabase = createClient();
 
-    const { error: signUpError } = await supabase.auth.signUp({
-      email: data.correoInstitucional,
+    const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
+      email: data.correoInstitucional.trim().toLowerCase(),
       password: data.password,
       options: {
         data: {
@@ -59,13 +60,16 @@ export function RegisterForm() {
     if (signUpError) {
       if (signUpError.message.includes('already registered')) {
         toast.error('Este correo ya está registrado.');
+      } else if (signUpError.message.includes('Database error')) {
+        toast.error(`Solo se permiten correos @${DOMINIO_INSTITUCIONAL}.`);
       } else {
         toast.error('Error al crear la cuenta. Intenta nuevamente.');
       }
       return;
     }
 
-    router.push('/verificar');
+    // Con "Confirm email" desactivado (demo) Supabase devuelve sesion de inmediato.
+    router.push(signUpData.session ? '/dashboard' : '/verificar');
   }
 
   return (
@@ -102,7 +106,7 @@ export function RegisterForm() {
         <Input
           id="correo"
           type="email"
-          placeholder="correo@ejemplo.com"
+          placeholder={`usuario@${DOMINIO_INSTITUCIONAL}`}
           {...register('correoInstitucional')}
           aria-invalid={!!errors.correoInstitucional}
         />
