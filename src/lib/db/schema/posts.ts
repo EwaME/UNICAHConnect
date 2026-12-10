@@ -1,5 +1,6 @@
-import { pgTable, uuid, text, boolean, timestamp } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, text, boolean, timestamp, index } from 'drizzle-orm/pg-core';
 import { perfiles } from './usuarios';
+import { campus } from './catalogos';
 
 export const categoriasPosts = pgTable('categorias_posts', {
   id: uuid('id').defaultRandom().primaryKey(),
@@ -18,9 +19,11 @@ export const posts = pgTable('posts', {
   imagenUrl: text('imagen_url'),
   categoriaId: uuid('categoria_id').references(() => categoriasPosts.id, { onDelete: 'set null' }),
   borrado: boolean('borrado').default(false).notNull(),
+  // NULL = visible en todos los campus (RF-03).
+  campusId: uuid('campus_id').references(() => campus.id),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
-});
+}, (t) => [index('posts_campus_id_idx').on(t.campusId)]);
 
 export const likesPosts = pgTable('likes_posts', {
   id: uuid('id').defaultRandom().primaryKey(),
