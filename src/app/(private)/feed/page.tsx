@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { getPosts, getCategoriesAction } from '@/lib/actions/posts';
 import { FeedViewClient } from '@/components/feed/FeedViewClient';
+import { getUserPermissions, can } from '@/lib/rbac/get-user-permissions';
 
 export const metadata = {
   title: 'Feed & Publicaciones | UNICAH Connect',
@@ -13,9 +14,10 @@ export default async function FeedPage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const [postsRes, categoriesRes] = await Promise.all([
+  const [postsRes, categoriesRes, permisos] = await Promise.all([
     getPosts({}),
     getCategoriesAction(),
+    user ? getUserPermissions(user.id) : new Set<string>(),
   ]);
 
   const initialPosts = postsRes.success ? postsRes.data : [];
@@ -26,6 +28,7 @@ export default async function FeedPage() {
       initialPosts={initialPosts}
       categorias={categorias}
       currentUserId={user?.id}
+      puedeModerar={can(permisos, 'publicaciones.deactivate')}
     />
   );
 }

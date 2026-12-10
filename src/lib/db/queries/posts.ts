@@ -358,3 +358,34 @@ export async function listarComentariosQuery(postId: string): Promise<Comment[]>
     return [];
   }
 }
+
+/** Panel admin: incluye las borradas para poder restaurarlas. */
+export async function listarPostsAdmin(limite = 300) {
+  return db
+    .select({
+      id: posts.id,
+      titulo: posts.titulo,
+      contenido: posts.contenido,
+      borrado: posts.borrado,
+      createdAt: posts.createdAt,
+      autorNombres: perfiles.nombres,
+      autorApellidos: perfiles.apellidos,
+      categoria: categoriasPosts.nombre,
+    })
+    .from(posts)
+    .leftJoin(perfiles, eq(posts.autorId, perfiles.id))
+    .leftJoin(categoriasPosts, eq(posts.categoriaId, categoriasPosts.id))
+    .orderBy(desc(posts.createdAt))
+    .limit(limite);
+}
+
+export type PostAdmin = Awaited<ReturnType<typeof listarPostsAdmin>>[number];
+
+export async function cambiarBorradoPost(postId: string, borrado: boolean) {
+  const [row] = await db
+    .update(posts)
+    .set({ borrado, updatedAt: new Date() })
+    .where(eq(posts.id, postId))
+    .returning({ id: posts.id, autorId: posts.autorId, titulo: posts.titulo, contenido: posts.contenido });
+  return row ?? null;
+}

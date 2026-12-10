@@ -13,12 +13,14 @@ interface FeedViewClientProps {
   initialPosts?: Post[];
   categorias?: Category[];
   currentUserId?: string;
+  puedeModerar?: boolean;
 }
 
 export function FeedViewClient({
   initialPosts = [],
   categorias = [],
   currentUserId,
+  puedeModerar,
 }: FeedViewClientProps) {
   const router = useRouter();
   const [posts, setPosts] = useState<Post[]>(initialPosts);
@@ -119,6 +121,7 @@ export function FeedViewClient({
                 key={post.id}
                 post={post}
                 currentUserId={currentUserId}
+                puedeModerar={puedeModerar}
                 onPostDeleted={handlePostDeleted}
               />
             ))}

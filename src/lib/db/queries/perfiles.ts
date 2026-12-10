@@ -137,3 +137,7 @@ export async function contarAdministradoresActivos() {
     .where(and(inArray(roles.nombre, [ROLES.admin.nombre]), eq(perfiles.activo, true)));
   return row?.total ?? 0;
 }
+
+export async function aceptarNormas(id: string) {
+  await db.update(perfiles).set({ normasAceptadasAt: new Date() }).where(eq(perfiles.id, id));
+}

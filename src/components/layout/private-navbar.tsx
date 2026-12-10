@@ -14,6 +14,8 @@ import {
   Bell,
   Search,
   Users,
+  MessagesSquare,
+  Compass,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -47,6 +49,8 @@ const NAV_ITEMS = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/feed', label: 'Feed & Publicaciones', icon: FileText },
   { href: '/tutorias', label: 'Tutorías', icon: Users },
+  { href: '/chats', label: 'Chats', icon: MessagesSquare },
+  { href: '/primer-ingreso', label: 'Primer ingreso', icon: Compass },
   { href: '/perfil', label: 'Mi Perfil', icon: User },
 ];
 

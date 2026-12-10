@@ -25,6 +25,9 @@ export function PublicFooter() {
               <Link href="/" className="hover:text-white">Inicio</Link>
               <Link href="/login" className="hover:text-white">Iniciar sesión</Link>
               <Link href="/registro" className="hover:text-white">Crear cuenta</Link>
+              <Link href="/legal/normas" className="hover:text-white">Normas de uso</Link>
+              <Link href="/legal/privacidad" className="hover:text-white">Privacidad</Link>
+              <Link href="/legal/derechos-autor" className="hover:text-white">Derechos de autor</Link>
             </nav>
           </div>
 

@@ -2,28 +2,50 @@
 
 import { useState, useTransition } from 'react';
 import Link from 'next/link';
-import { Heart, MessageSquare, Trash2, Share2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Heart, MessageSquare, Trash2, Share2, Loader2 } from 'lucide-react';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatRelativeTime } from '@/lib/format-date';
-import { toggleLikeAction } from '@/lib/actions/posts';
+import { toggleLikeAction, deletePostAction } from '@/lib/actions/posts';
 import type { Post } from '@/types/post';
 import { toast } from 'sonner';
+import { ReportButton } from '@/components/moderacion/ReportButton';
 
 interface PostCardProps {
   post: Post;
   currentUserId?: string;
+  /** Tiene `publicaciones.deactivate`: puede retirar publicaciones ajenas. */
+  puedeModerar?: boolean;
+  /** Si no se pasa, al borrar se vuelve a /feed (vista de detalle). */
   onPostDeleted?: (postId: string) => void;
 }
 
-export function PostCard({ post, currentUserId, onPostDeleted }: PostCardProps) {
+export function PostCard({ post, currentUserId, puedeModerar, onPostDeleted }: PostCardProps) {
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const [isDeleting, startDeleting] = useTransition();
   const [hasLiked, setHasLiked] = useState(Boolean(post.hasLiked));
   const [likesCount, setLikesCount] = useState(post.likesCount);
 
   const isOwner = currentUserId === post.autorId;
+
+  function handleDelete() {
+    if (!confirm('¿Borrar esta publicación? Dejará de ser visible para todos.')) return;
+
+    startDeleting(async () => {
+      const res = await deletePostAction(post.id);
+      if (!res.success) {
+        toast.error(res.error);
+        return;
+      }
+      toast.success('Publicación borrada');
+      if (onPostDeleted) onPostDeleted(post.id);
+      else router.push('/feed');
+    });
+  }
 
   const autorNombre = post.autor
     ? `${post.autor.nombres} ${post.autor.apellidos}`.trim()
@@ -107,15 +129,18 @@ export function PostCard({ post, currentUserId, onPostDeleted }: PostCardProps) 
             </div>
           </div>
 
-          {isOwner && onPostDeleted && (
+          {currentUserId && !isOwner && <ReportButton tipo="publicacion" objetoId={post.id} compacto />}
+          {(isOwner || puedeModerar) && (
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => onPostDeleted(post.id)}
+              onClick={handleDelete}
+              disabled={isDeleting}
               className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 size-8 transition-colors rounded-lg"
               title="Eliminar publicación"
+              aria-label="Eliminar publicación"
             >
-              <Trash2 className="size-4" />
+              {isDeleting ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
             </Button>
           )}
         </div>

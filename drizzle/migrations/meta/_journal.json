@@ -78,6 +78,13 @@
       "when": 1796881804776,
       "tag": "0010_tutorias",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796887029154,
+      "tag": "0011_moderacion_chats_normas",
+      "breakpoints": true
     }
   ]
 }
