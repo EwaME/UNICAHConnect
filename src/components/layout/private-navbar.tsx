@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import {
   GraduationCap,
@@ -9,14 +9,14 @@ import {
   User,
   Menu,
   LogOut,
-  ChevronDown,
-  FileText,
   Bell,
   Search,
   Users,
   MessagesSquare,
   Compass,
   CalendarDays,
+  BookOpen,
+  ShieldCheck,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -30,7 +30,6 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
 import { createClient } from '@/lib/supabase/client';
-import { useRouter } from 'next/navigation';
 import type { RolUsuario } from '@/lib/db/schema';
 import { ROL_LABEL } from '@/lib/rbac/roles';
 import { CampusSelector } from '@/components/layout/campus-selector';
@@ -47,14 +46,20 @@ type Props = {
 };
 
 const NAV_ITEMS = [
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/feed', label: 'Feed & Publicaciones', icon: FileText },
+  { href: '/feed', label: 'Inicio', icon: LayoutDashboard },
+  { href: '/recursos', label: 'Recursos', icon: BookOpen },
   { href: '/tutorias', label: 'Tutorías', icon: Users },
   { href: '/eventos', label: 'Eventos', icon: CalendarDays },
   { href: '/chats', label: 'Chats', icon: MessagesSquare },
-  { href: '/primer-ingreso', label: 'Primer ingreso', icon: Compass },
-  { href: '/perfil', label: 'Mi Perfil', icon: User },
 ];
+
+// Se usan poco: viven en el menú del usuario para no saturar la barra.
+const MENU_ITEMS = [
+  { href: '/perfil', label: 'Mi perfil', icon: User },
+  { href: '/primer-ingreso', label: 'Primer ingreso', icon: Compass },
+];
+
+const ITEM_ADMIN = { href: '/admin', label: 'Panel admin', icon: ShieldCheck };
 
 export function PrivateNavbar({
   displayName,
@@ -68,6 +73,8 @@ export function PrivateNavbar({
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const menuItems = puedeAdministrar ? [...MENU_ITEMS, ITEM_ADMIN] : MENU_ITEMS;
+  const esActivo = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   const initials = displayName
     .split(' ')
@@ -75,6 +82,13 @@ export function PrivateNavbar({
     .slice(0, 2)
     .join('')
     .toUpperCase();
+
+  const avatar = (
+    <Avatar className="size-8">
+      <AvatarImage src={avatarUrl ?? undefined} />
+      <AvatarFallback className="bg-brand-primary text-xs text-white">{initials}</AvatarFallback>
+    </Avatar>
+  );
 
   async function handleLogout() {
     const supabase = createClient();
@@ -84,43 +98,34 @@ export function PrivateNavbar({
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-white shadow-sm">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-8">
-        <Link href="/dashboard" aria-label="UNICAH Connect, ir al dashboard" className="flex items-center gap-2">
-          <GraduationCap className="size-7 text-brand-primary" strokeWidth={1.5} />
-          <span className="hidden font-bold text-brand-primary sm:block">UNICAH Connect</span>
+    <header className="sticky top-0 z-40 border-b bg-white">
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-8 px-4 sm:px-8">
+        <Link href="/feed" aria-label="UNICAH Connect, ir al inicio" className="flex shrink-0 items-center gap-2">
+          <GraduationCap className="size-6 text-brand-primary" strokeWidth={1.75} />
+          <span className="hidden whitespace-nowrap text-sm font-bold text-brand-primary sm:block">UNICAH Connect</span>
         </Link>
 
         {/* Nav desktop */}
-        <nav className="hidden items-center gap-1 xl:flex">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  'flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-colors',
-                  active
-                    ? 'bg-brand-primary/10 text-brand-primary'
-                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-                )}
-              >
-                <Icon className="size-4" />
-                {item.label}
-              </Link>
-            );
-          })}
+        <nav className="hidden h-full items-stretch gap-6 lg:flex">
+          {NAV_ITEMS.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={esActivo(item.href) ? 'page' : undefined}
+              className={cn(
+                'flex items-center whitespace-nowrap border-b-2 border-transparent pt-0.5 text-sm font-medium transition-colors',
+                esActivo(item.href)
+                  ? 'border-brand-primary text-brand-primary'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
+            >
+              {item.label}
+            </Link>
+          ))}
         </nav>
 
-        <div className="flex items-center gap-2">
-          <CampusSelector campus={campus} valor={campusSeleccionado} className="hidden w-44 xl:flex" />
-
-          {/* Badge de rol */}
-          <span className="hidden rounded-full bg-brand-primary/10 px-2.5 py-0.5 text-xs font-medium capitalize text-brand-primary sm:block">
-            {ROL_LABEL[rol]}
-          </span>
+        <div className="ml-auto flex items-center gap-1">
+          <CampusSelector campus={campus} valor={campusSeleccionado} className="mr-2 hidden w-56 xl:flex" />
 
           <Button variant="ghost" size="icon" asChild>
             <Link href="/buscar" aria-label="Buscar recursos y publicaciones">
@@ -145,33 +150,25 @@ export function PrivateNavbar({
           {/* Menú usuario */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="hidden gap-2 xl:flex" size="sm" aria-label={`Menú de ${displayName}`}>
-                <Avatar className="size-7">
-                  <AvatarImage src={avatarUrl ?? undefined} />
-                  <AvatarFallback className="bg-brand-primary text-white text-xs">
-                    {initials}
-                  </AvatarFallback>
-                </Avatar>
-                <span className="max-w-[120px] truncate text-sm">{displayName}</span>
-                <ChevronDown className="size-3.5 text-muted-foreground" />
+              <Button variant="ghost" size="icon" className="ml-1 hidden rounded-full lg:flex" aria-label={`Menú de ${displayName}`}>
+                {avatar}
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuItem asChild>
-                <Link href="/perfil">
-                  <User className="mr-2 size-4" /> Mi Perfil
-                </Link>
-              </DropdownMenuItem>
-              {puedeAdministrar && (
-                <DropdownMenuItem asChild>
-                  <Link href="/admin">Panel Admin</Link>
-                </DropdownMenuItem>
-              )}
+            <DropdownMenuContent align="end" className="w-56">
+              <div className="px-2 py-1.5">
+                <p className="truncate text-sm font-medium">{displayName}</p>
+                <p className="text-xs text-muted-foreground">{ROL_LABEL[rol]}</p>
+              </div>
               <DropdownMenuSeparator />
-              <DropdownMenuItem
-                className="text-destructive focus:text-destructive"
-                onClick={handleLogout}
-              >
+              {menuItems.map(({ href, label, icon: Icon }) => (
+                <DropdownMenuItem key={href} asChild>
+                  <Link href={href}>
+                    <Icon className="mr-2 size-4" /> {label}
+                  </Link>
+                </DropdownMenuItem>
+              ))}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={handleLogout}>
                 <LogOut className="mr-2 size-4" /> Cerrar sesión
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -180,19 +177,14 @@ export function PrivateNavbar({
           {/* Mobile menu */}
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="xl:hidden" aria-label="Abrir menú">
+              <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Abrir menú">
                 <Menu className="size-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-72">
+            <SheetContent side="right" className="w-72 overflow-y-auto">
               <SheetHeader>
                 <SheetTitle className="flex items-center gap-2">
-                  <Avatar className="size-8">
-                    <AvatarImage src={avatarUrl ?? undefined} />
-                    <AvatarFallback className="bg-brand-primary text-white text-xs">
-                      {initials}
-                    </AvatarFallback>
-                  </Avatar>
+                  {avatar}
                   <div className="text-left">
                     <p className="text-sm font-medium">{displayName}</p>
                     <p className="text-xs text-muted-foreground">{ROL_LABEL[rol]}</p>
@@ -204,34 +196,19 @@ export function PrivateNavbar({
                 <CampusSelector campus={campus} valor={campusSeleccionado} className="w-full" />
               </div>
               <nav className="mt-4 flex flex-col gap-1">
-                {NAV_ITEMS.map((item) => {
-                  const Icon = item.icon;
-                  const active = pathname === item.href;
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={() => setMobileOpen(false)}
-                      className={cn(
-                        'flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium transition-colors',
-                        active
-                          ? 'bg-brand-primary text-white'
-                          : 'hover:bg-muted'
-                      )}
-                    >
-                      <Icon className="size-4" /> {item.label}
-                    </Link>
-                  );
-                })}
-                {puedeAdministrar && (
+                {[...NAV_ITEMS, ...menuItems].map(({ href, label, icon: Icon }) => (
                   <Link
-                    href="/admin"
+                    key={href}
+                    href={href}
                     onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+                    className={cn(
+                      'flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium transition-colors',
+                      esActivo(href) ? 'bg-brand-primary text-white' : 'hover:bg-muted'
+                    )}
                   >
-                    Panel Admin
+                    <Icon className="size-4" /> {label}
                   </Link>
-                )}
+                ))}
                 <button
                   onClick={handleLogout}
                   className="mt-4 flex w-full items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium text-destructive hover:bg-destructive/10"

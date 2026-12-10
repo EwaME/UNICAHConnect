@@ -1,7 +1,7 @@
 import type { RolUsuario } from '@/lib/db/schema';
 
 type DefinicionRol = {
-  /** Nombre del rol en la tabla `roles`; tambien es la etiqueta que ve el usuario. */
+  /** Nombre del rol en la tabla `roles`. La etiqueta que ve el usuario sale de ROL_LABEL. */
   nombre: string;
   descripcion: string;
   /** 'todos' = cada permiso del catalogo; si no, la lista explicita de slugs. */
@@ -37,7 +37,7 @@ export const ROLES: Record<RolUsuario, DefinicionRol> = {
   },
   docente: {
     nombre: 'Docente',
-    descripcion: 'Docente del campus — acceso al portal',
+    descripcion: 'Tutor — ofrece tutorías y comparte material',
     permisos: [],
   },
   estudiante: {
@@ -53,7 +53,8 @@ export const ROLES_ORDEN: readonly RolUsuario[] = ['admin', 'moderador', 'docent
 export const ROL_LABEL: Record<RolUsuario, string> = {
   admin: ROLES.admin.nombre,
   moderador: ROLES.moderador.nombre,
-  docente: ROLES.docente.nombre,
+  // Se muestra como "Tutor"; el identificador interno sigue siendo `docente`.
+  docente: 'Tutor',
   estudiante: ROLES.estudiante.nombre,
 };
 
