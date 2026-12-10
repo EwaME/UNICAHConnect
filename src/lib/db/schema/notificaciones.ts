@@ -1,7 +1,7 @@
 import { pgTable, uuid, text, boolean, timestamp, index } from 'drizzle-orm/pg-core';
 import { perfiles } from './usuarios';
 
-export type TipoNotificacion = 'comentario' | 'like' | 'evento' | 'cuenta' | 'sistema';
+export type TipoNotificacion = 'comentario' | 'like' | 'evento' | 'cuenta' | 'sistema' | 'tutoria';
 
 export const notificaciones = pgTable(
   'notificaciones',

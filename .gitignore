@@ -43,3 +43,6 @@ next-env.d.ts
 
 # respaldos locales (contienen datos y hashes de contrasenas)
 /backups/
+
+# El proyecto usa pnpm (pnpm-lock.yaml)
+package-lock.json

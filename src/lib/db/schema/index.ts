@@ -8,3 +8,4 @@ export * from "./posts";
 export * from "./solicitudes";
 export * from "./notificaciones";
 export * from "./errores";
+export * from "./tutorias";
