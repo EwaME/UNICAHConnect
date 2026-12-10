@@ -25,7 +25,7 @@ export async function crearPerfil(data: NuevoPerfil) {
   return row;
 }
 
-export async function asegurarPerfilUsuario(userId: string, email?: string, userMetadata?: any) {
+export async function asegurarPerfilUsuario(userId: string, email?: string, userMetadata?: { nombres?: string; apellidos?: string; full_name?: string; carrera?: string }) {
   const existente = await getPerfilById(userId);
   if (existente) return existente;
 

@@ -35,7 +35,7 @@ export async function listarPostsQuery(
   currentUserId?: string
 ): Promise<Post[]> {
   try {
-    let query = db
+    const query = db
       .select({
         id: posts.id,
         titulo: posts.titulo,

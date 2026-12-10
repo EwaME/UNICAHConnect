@@ -40,7 +40,7 @@ export function LoginForm() {
     }
 
     const dest = await getPostLoginUrl();
-    window.location.href = dest;
+    window.location.assign(dest);
   }
 
   return (

@@ -28,7 +28,7 @@ export async function getPosts(filters: PostFilters = {}): Promise<{ success: bo
     const { campusId } = await getCampusSeleccionado();
     const posts = await listarPostsQuery({ ...filters, campusId }, user?.id);
     return { success: true, data: posts };
-  } catch (error: any) {
+  } catch (error) {
     console.error('Error al obtener posts:', error);
     return { success: false, data: [], error: 'Error al cargar las publicaciones' };
   }
@@ -42,7 +42,7 @@ export async function getPostById(postId: string): Promise<{ success: boolean; d
     if (!post) return { success: false, error: 'Publicación no encontrada' };
 
     return { success: true, data: post };
-  } catch (error: any) {
+  } catch (error) {
     console.error('Error al obtener post:', error);
     return { success: false, error: 'Error al cargar la publicación' };
   }
@@ -73,8 +73,8 @@ export async function createPostAction(formData: FormData): Promise<{ success: b
     if (!imagenUrl && imagenFile && imagenFile.size > 0 && imagenFile.name !== 'undefined') {
       try {
         imagenUrl = await uploadGaleriaImagen(imagenFile);
-      } catch (err: any) {
-        return { success: false, error: err.message || 'Error al subir la imagen a Supabase Storage' };
+      } catch (err) {
+        return { success: false, error: (err instanceof Error && err.message) || 'Error al subir la imagen a Supabase Storage' };
       }
     }
 
@@ -87,7 +87,7 @@ export async function createPostAction(formData: FormData): Promise<{ success: b
 
     revalidatePath('/feed');
     return { success: true, data: created };
-  } catch (error: any) {
+  } catch (error) {
     console.error('Error al crear publicación:', error);
     return { success: false, error: 'Error al crear la publicación en la base de datos' };
   }
@@ -122,7 +122,7 @@ export async function toggleLikeAction(postId: string): Promise<{ success: boole
     revalidatePath(`/feed/${postId}`);
 
     return { success: true, data: result };
-  } catch (error: any) {
+  } catch (error) {
     console.error('Error en me gusta:', error);
     return { success: false, error: 'No se pudo procesar la reacción' };
   }
@@ -159,7 +159,7 @@ export async function addCommentAction(postId: string, content: string): Promise
     revalidatePath(`/feed/${postId}`);
 
     return { success: true, data: comment };
-  } catch (error: any) {
+  } catch (error) {
     console.error('Error al comentar:', error);
     return { success: false, error: 'Error al publicar el comentario' };
   }

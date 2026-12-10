@@ -151,7 +151,7 @@ export function CreatePostModal({
       } else {
         toast.error(res.error || 'No se pudo guardar la publicación en la base de datos');
       }
-    } catch (err: any) {
+    } catch (err) {
       console.error('Error al enviar formulario:', err);
       toast.error('Error inesperado al publicar');
     } finally {
