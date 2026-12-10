@@ -5,6 +5,7 @@ import type { NewResource } from '@/lib/db/schema';
 import type { FormatoRecurso } from '@/lib/helpers/formato-recurso';
 import { patronContiene } from '@/lib/helpers/escape-like';
 import { filtroCampus } from './catalogos';
+import { POR_PAGINA, desplazamiento } from '@/lib/helpers/paginacion';
 
 export type { Resource, ResourceCategory } from '@/lib/db/schema';
 
@@ -130,7 +131,11 @@ export async function getResourceCategories() {
 }
 
 /** Panel admin: incluye pendientes, rechazados y desactivados. */
-export async function listarRecursosAdmin(limite = 300) {
+export async function contarRecursosAdmin() {
+  return db.$count(resources);
+}
+
+export async function listarRecursosAdmin(pagina = 1) {
   return db
     .select({
       id: resources.id,
@@ -145,7 +150,8 @@ export async function listarRecursosAdmin(limite = 300) {
     .from(resources)
     .leftJoin(perfiles, eq(resources.uploadedBy, perfiles.id))
     .orderBy(desc(resources.createdAt))
-    .limit(limite);
+    .limit(POR_PAGINA)
+    .offset(desplazamiento(pagina));
 }
 
 export type RecursoAdmin = Awaited<ReturnType<typeof listarRecursosAdmin>>[number];

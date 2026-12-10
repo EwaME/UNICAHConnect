@@ -3,6 +3,7 @@ import { db } from '@/lib/db';
 import { events, eventRegistrations, perfiles } from '@/lib/db/schema';
 import type { NewEvent, NewEventRegistration } from '@/lib/db/schema';
 import { filtroCampus } from './catalogos';
+import { POR_PAGINA, desplazamiento } from '@/lib/helpers/paginacion';
 
 export type { Event, EventRegistration } from '@/lib/db/schema';
 
@@ -148,7 +149,11 @@ export async function getRecommendedEvents(userId: string, limit = 4, campusId: 
 }
 
 /** Panel admin: todos los estados, con su creador. */
-export async function listarEventosAdmin(limite = 300) {
+export async function contarEventosAdmin() {
+  return db.$count(events);
+}
+
+export async function listarEventosAdmin(pagina = 1) {
   return db
     .select({
       id: events.id,
@@ -162,7 +167,8 @@ export async function listarEventosAdmin(limite = 300) {
     .from(events)
     .leftJoin(perfiles, eq(events.createdBy, perfiles.id))
     .orderBy(desc(events.startAt))
-    .limit(limite);
+    .limit(POR_PAGINA)
+    .offset(desplazamiento(pagina));
 }
 
 export type EventoAdmin = Awaited<ReturnType<typeof listarEventosAdmin>>[number];

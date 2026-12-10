@@ -16,6 +16,8 @@ import {
   rechazarRecursoAction,
   retirarContenidoAction,
 } from './actions';
+import { Paginacion } from '@/components/admin/paginacion';
+import { usePaginacion } from '@/hooks/use-paginacion';
 
 const TIPO_LABEL: Record<TipoDenuncia, string> = {
   publicacion: 'Publicación',
@@ -65,6 +67,9 @@ function AprobarButton({ id }: { id: string }) {
 }
 
 export function ModeracionClient({ denuncias, recursos, puedeEditar }: Props) {
+  const paginaDenuncias = usePaginacion(denuncias);
+  const paginaRecursos = usePaginacion(recursos);
+
   return (
     <div className="space-y-8">
       <div>
@@ -94,7 +99,7 @@ export function ModeracionClient({ denuncias, recursos, puedeEditar }: Props) {
               {denuncias.length === 0 ? (
                 <Vacio texto="No hay denuncias pendientes." columnas={puedeEditar ? 6 : 5} />
               ) : (
-                denuncias.map((d) => (
+                paginaDenuncias.visibles.map((d) => (
                   <TableRow key={d.id}>
                     <TableCell>
                       <Badge variant="secondary">{TIPO_LABEL[d.tipo]}</Badge>
@@ -151,6 +156,7 @@ export function ModeracionClient({ denuncias, recursos, puedeEditar }: Props) {
             </TableBody>
           </Table>
         </div>
+        <Paginacion {...paginaDenuncias.controles} />
       </section>
 
       <section className="space-y-3" aria-labelledby="titulo-recursos">
@@ -171,7 +177,7 @@ export function ModeracionClient({ denuncias, recursos, puedeEditar }: Props) {
               {recursos.length === 0 ? (
                 <Vacio texto="No hay recursos esperando aprobación." columnas={puedeEditar ? 4 : 3} />
               ) : (
-                recursos.map((r) => (
+                paginaRecursos.visibles.map((r) => (
                   <TableRow key={r.id}>
                     <TableCell className="max-w-sm text-sm">
                       <Link href={`/recursos/${r.id}`} target="_blank" className="hover:underline">
@@ -208,6 +214,7 @@ export function ModeracionClient({ denuncias, recursos, puedeEditar }: Props) {
             </TableBody>
           </Table>
         </div>
+        <Paginacion {...paginaRecursos.controles} />
       </section>
     </div>
   );

@@ -1,10 +1,12 @@
 import Link from 'next/link';
 import { Inbox } from 'lucide-react';
 import { requirePagePermission } from '@/lib/rbac/require-page-permission';
-import { listarEventosAdmin } from '@/lib/db/queries/events';
+import { listarEventosAdmin, contarEventosAdmin } from '@/lib/db/queries/events';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { CancelEventButton } from '@/components/events/CancelEventButton';
+import { Paginacion } from '@/components/admin/paginacion';
+import { leerPagina } from '@/lib/helpers/paginacion';
 
 export const metadata = { title: 'Eventos — Admin UNICAH Connect' };
 
@@ -16,9 +18,10 @@ const ESTADO = {
   cancelled: { label: 'Cancelado', variant: 'destructive' },
 } as const;
 
-export default async function EventosAdminPage() {
+export default async function EventosAdminPage({ searchParams }: { searchParams: Promise<{ pagina?: string }> }) {
   const { permissions } = await requirePagePermission('eventos.view');
-  const eventos = await listarEventosAdmin();
+  const pagina = leerPagina((await searchParams).pagina);
+  const [eventos, total] = await Promise.all([listarEventosAdmin(pagina), contarEventosAdmin()]);
   const puedeCancelar = permissions.has('eventos.deactivate');
 
   return (
@@ -26,7 +29,7 @@ export default async function EventosAdminPage() {
       <div>
         <h1 className="text-2xl font-bold">Eventos</h1>
         <p className="text-sm text-muted-foreground">
-          Últimos {eventos.length} eventos. Para crear o editar, usa{' '}
+          {total} eventos. Para crear o editar, usa{' '}
           <Link href="/eventos" className="underline">
             Eventos
           </Link>{' '}
@@ -78,6 +81,7 @@ export default async function EventosAdminPage() {
           </TableBody>
         </Table>
       </div>
+      <Paginacion pagina={pagina} total={total} ruta="/admin/eventos" />
     </div>
   );
 }

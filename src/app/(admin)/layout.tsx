@@ -25,7 +25,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   return (
     <div className="admin-theme flex min-h-screen flex-col bg-muted md:flex-row">
       <AdminSidebar permissions={permissions} displayName={displayName} email={email} />
-      <main className="flex-1 p-4 sm:p-6">{children}</main>
+      <main className="min-w-0 flex-1 p-4 sm:p-6">{children}</main>
     </div>
   );
 }

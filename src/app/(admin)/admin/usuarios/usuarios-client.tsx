@@ -45,6 +45,8 @@ import {
   desactivarUsuarioAction,
   cambiarRolUsuarioAction,
 } from './actions';
+import { Paginacion } from '@/components/admin/paginacion';
+import { usePaginacion } from '@/hooks/use-paginacion';
 
 const ROL_VARIANT: Record<string, 'default' | 'secondary' | 'destructive'> = {
   estudiante: 'secondary',
@@ -64,6 +66,7 @@ interface Props {
 export function UsuariosClient({ usuarios, total, busqueda, rolFiltro, currentUserId }: Props) {
   const router = useRouter();
   const [q, setQ] = useState(busqueda);
+  const { visibles, controles } = usePaginacion(usuarios, `${busqueda}|${rolFiltro}`);
   const [isPending, startTransition] = useTransition();
 
   function applyFilters(newQ: string, newRol: string) {
@@ -169,7 +172,7 @@ export function UsuariosClient({ usuarios, total, busqueda, rolFiltro, currentUs
                 </TableCell>
               </TableRow>
             ) : (
-              usuarios.map((u) => (
+              visibles.map((u) => (
                 <TableRow key={u.id}>
                   <TableCell>
                     <div>
@@ -244,6 +247,7 @@ export function UsuariosClient({ usuarios, total, busqueda, rolFiltro, currentUs
           </TableBody>
         </Table>
       </div>
+      <Paginacion {...controles} />
     </div>
   );
 }

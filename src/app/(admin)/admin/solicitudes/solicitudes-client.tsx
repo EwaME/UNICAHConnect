@@ -19,6 +19,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { cn } from '@/lib/utils';
 import type { SolicitudAcceso, EstadoSolicitud } from '@/lib/db/schema';
 import { aprobarSolicitudAction, rechazarSolicitudAction } from './actions';
+import { Paginacion } from '@/components/admin/paginacion';
+import { usePaginacion } from '@/hooks/use-paginacion';
 
 type Solicitud = Omit<SolicitudAcceso, 'createdAt' | 'revisadoEn'> & {
   createdAt: string;
@@ -48,7 +50,8 @@ export function SolicitudesClient({ solicitudes, puedeEditar }: { solicitudes: S
   const [motivo, setMotivo] = useState('');
   const [credenciales, setCredenciales] = useState<{ correo: string; passwordTemporal: string } | null>(null);
 
-  const visibles = solicitudes.filter((s) => filtro === 'todas' || s.estado === filtro);
+  const filtradas = solicitudes.filter((s) => filtro === 'todas' || s.estado === filtro);
+  const { visibles, controles } = usePaginacion(filtradas, filtro);
   const pendientes = solicitudes.filter((s) => s.estado === 'pendiente').length;
 
   function aprobar(s: Solicitud) {
@@ -173,6 +176,7 @@ export function SolicitudesClient({ solicitudes, puedeEditar }: { solicitudes: S
           </TableBody>
         </Table>
       </div>
+      <Paginacion {...controles} />
 
       <Dialog open={!!rechazando} onOpenChange={(o) => !o && setRechazando(null)}>
         <DialogContent>

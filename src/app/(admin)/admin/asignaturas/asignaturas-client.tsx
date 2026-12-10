@@ -28,6 +28,8 @@ import {
   desactivarAsignaturaAction,
   editarAsignaturaAction,
 } from './actions';
+import { Paginacion } from '@/components/admin/paginacion';
+import { usePaginacion } from '@/hooks/use-paginacion';
 
 // Radix Select no admite value="" en sus items.
 const TODAS = 'todas';
@@ -41,6 +43,7 @@ interface Props {
 
 export function AsignaturasClient({ asignaturas, carreras, carreraFiltro, permissions }: Props) {
   const router = useRouter();
+  const { visibles, controles } = usePaginacion(asignaturas, carreraFiltro);
   const can = (slug: string) => permissions.includes(slug);
   const [filtrando, startTransition] = useTransition();
   const [dialogAbierto, setDialogAbierto] = useState(false);
@@ -123,7 +126,7 @@ export function AsignaturasClient({ asignaturas, carreras, carreraFiltro, permis
                 </TableCell>
               </TableRow>
             ) : (
-              asignaturas.map((item) => (
+              visibles.map((item) => (
                 <TableRow key={item.id}>
                   <TableCell className="font-mono text-sm">{item.codigo}</TableCell>
                   <TableCell className="font-medium">{item.nombre}</TableCell>
@@ -165,6 +168,7 @@ export function AsignaturasClient({ asignaturas, carreras, carreraFiltro, permis
           </TableBody>
         </Table>
       </div>
+      <Paginacion {...controles} />
 
       <AsignaturaDialog
         key={formKey}

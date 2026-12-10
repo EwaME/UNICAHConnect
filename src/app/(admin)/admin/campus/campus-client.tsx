@@ -21,6 +21,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { campusSchema, type CampusInput } from '@/lib/validations/catalogos';
 import type { Campus } from '@/lib/db/queries/catalogos';
 import { activarCampusAction, crearCampusAction, desactivarCampusAction, editarCampusAction } from './actions';
+import { Paginacion } from '@/components/admin/paginacion';
+import { usePaginacion } from '@/hooks/use-paginacion';
 
 interface Props {
   campus: Campus[];
@@ -28,6 +30,7 @@ interface Props {
 }
 
 export function CampusClient({ campus, permissions }: Props) {
+  const { visibles, controles } = usePaginacion(campus);
   const can = (slug: string) => permissions.includes(slug);
   const [dialogAbierto, setDialogAbierto] = useState(false);
   const [editando, setEditando] = useState<Campus | null>(null);
@@ -83,7 +86,7 @@ export function CampusClient({ campus, permissions }: Props) {
                 </TableCell>
               </TableRow>
             ) : (
-              campus.map((item) => (
+              visibles.map((item) => (
                 <TableRow key={item.id}>
                   <TableCell className="font-medium">{item.nombre}</TableCell>
                   <TableCell className="hidden sm:table-cell">{item.ciudad ?? '—'}</TableCell>
@@ -122,6 +125,7 @@ export function CampusClient({ campus, permissions }: Props) {
           </TableBody>
         </Table>
       </div>
+      <Paginacion {...controles} />
 
       <CampusDialog
         key={formKey}

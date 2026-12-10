@@ -26,6 +26,8 @@ import {
   desactivarCarreraAction,
   editarCarreraAction,
 } from './actions';
+import { Paginacion } from '@/components/admin/paginacion';
+import { usePaginacion } from '@/hooks/use-paginacion';
 
 interface Props {
   carreras: Carrera[];
@@ -33,6 +35,7 @@ interface Props {
 }
 
 export function CarrerasClient({ carreras, permissions }: Props) {
+  const { visibles, controles } = usePaginacion(carreras);
   const can = (slug: string) => permissions.includes(slug);
   const [dialogAbierto, setDialogAbierto] = useState(false);
   const [editando, setEditando] = useState<Carrera | null>(null);
@@ -88,7 +91,7 @@ export function CarrerasClient({ carreras, permissions }: Props) {
                 </TableCell>
               </TableRow>
             ) : (
-              carreras.map((item) => (
+              visibles.map((item) => (
                 <TableRow key={item.id}>
                   <TableCell className="font-medium">{item.nombre}</TableCell>
                   <TableCell className="hidden sm:table-cell">{item.codigo ?? '—'}</TableCell>
@@ -127,6 +130,7 @@ export function CarrerasClient({ carreras, permissions }: Props) {
           </TableBody>
         </Table>
       </div>
+      <Paginacion {...controles} />
 
       <CarreraDialog key={formKey} abierto={dialogAbierto} onOpenChange={setDialogAbierto} carrera={editando} />
     </div>

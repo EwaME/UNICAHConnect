@@ -1,16 +1,17 @@
-import { and, asc, count, desc, eq, gte, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, lt, sql } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import {
   perfiles,
   posts,
   comentariosPosts,
+  categoriasPosts,
+  auditorias,
   events,
   eventRegistrations,
   resources,
   denuncias,
   solicitudesAcceso,
   erroresApp,
-  auditorias,
   tutores,
   solicitudesTutoria,
   valoracionesTutoria,
@@ -52,11 +53,15 @@ export async function getKpiUsuarios() {
 }
 
 export async function getKpiPublicaciones() {
-  const [[todas], [nuevas]] = await Promise.all([
+  const [[todas], [nuevas], [anteriores]] = await Promise.all([
     db.select(total).from(posts).where(eq(posts.borrado, false)),
     db.select(total).from(posts).where(and(eq(posts.borrado, false), gte(posts.createdAt, haceDias(30)))),
+    db
+      .select(total)
+      .from(posts)
+      .where(and(eq(posts.borrado, false), gte(posts.createdAt, haceDias(60)), lt(posts.createdAt, haceDias(30)))),
   ]);
-  return { total: todas?.total ?? 0, nuevas: nuevas?.total ?? 0 };
+  return { total: todas?.total ?? 0, mes: nuevas?.total ?? 0, mesAnterior: anteriores?.total ?? 0 };
 }
 
 export async function getKpiEventos() {
@@ -93,75 +98,62 @@ export async function getKpiTutorias() {
   };
 }
 
-/** Publicaciones y comentarios por semana (lunes a domingo), incluyendo semanas en cero. */
-export async function getActividadSemanal(semanas = 12) {
-  const rows = await db.execute<{ semana: string; total: number }>(sql`
+export type Periodo = 'dia' | 'semana' | 'mes';
+
+const PERIODOS = {
+  dia: { unidad: 'day', cuantos: 14, formato: { day: 'numeric', month: 'short' } },
+  semana: { unidad: 'week', cuantos: 12, formato: { day: 'numeric', month: 'short' } },
+  mes: { unidad: 'month', cuantos: 6, formato: { month: 'short' } },
+} as const;
+
+/** Publicaciones y comentarios por dia, semana o mes, incluyendo los periodos en cero. */
+export async function getActividad(periodo: Periodo) {
+  const { unidad, cuantos, formato } = PERIODOS[periodo];
+  // Valores tomados de la constante de arriba, nunca de entrada del usuario.
+  const u = sql.raw(`'${unidad}'`);
+  const paso = sql.raw(`interval '1 ${unidad}'`);
+  const atras = sql.raw(`interval '${cuantos - 1} ${unidad}'`);
+  const rows = await db.execute<{ inicio: string; total: number }>(sql`
     with rango as (
-      select generate_series(
-        date_trunc('week', now()) - make_interval(weeks => ${semanas - 1}),
-        date_trunc('week', now()),
-        interval '1 week'
-      ) as semana
+      select generate_series(date_trunc(${u}, now()) - ${atras}, date_trunc(${u}, now()), ${paso}) as inicio
     ), actividad as (
       select ${posts.createdAt} as fecha from ${posts} where ${posts.borrado} = false
       union all
       select ${comentariosPosts.createdAt} from ${comentariosPosts} where ${comentariosPosts.borrado} = false
     )
-    select to_char(r.semana, 'YYYY-MM-DD') as semana, count(a.fecha)::int as total
+    select to_char(r.inicio, 'YYYY-MM-DD') as inicio, count(a.fecha)::int as total
     from rango r
-    left join actividad a on a.fecha >= r.semana and a.fecha < r.semana + interval '1 week'
-    group by r.semana order by r.semana`);
+    left join actividad a on a.fecha >= r.inicio and a.fecha < r.inicio + ${paso}
+    group by r.inicio order by r.inicio`);
 
-  const fmt = new Intl.DateTimeFormat('es-HN', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-  return [...rows].map((r) => ({ etiqueta: fmt.format(new Date(r.semana)), valor: r.total }));
+  const fmt = new Intl.DateTimeFormat('es-HN', { ...formato, timeZone: 'UTC' });
+  return [...rows].map((r) => ({ etiqueta: fmt.format(new Date(r.inicio)), valor: r.total }));
 }
 
-export async function getUsuariosNuevosPorMes(meses = 6) {
-  const rows = await db.execute<{ mes: string; total: number }>(sql`
-    with rango as (
-      select generate_series(
-        date_trunc('month', now()) - make_interval(months => ${meses - 1}),
-        date_trunc('month', now()),
-        interval '1 month'
-      ) as mes
-    )
-    select to_char(r.mes, 'YYYY-MM-DD') as mes, count(p.id)::int as total
-    from rango r
-    left join ${perfiles} p on p.created_at >= r.mes and p.created_at < r.mes + interval '1 month'
-    group by r.mes order by r.mes`);
-
-  const fmt = new Intl.DateTimeFormat('es-HN', { month: 'short', timeZone: 'UTC' });
-  return [...rows].map((r) => ({ etiqueta: fmt.format(new Date(r.mes)), valor: r.total }));
-}
-
-export async function getDenunciasRecientes(limite = 5) {
+export async function getPublicacionesRecientes(limite = 3) {
   return db
     .select({
-      id: denuncias.id,
-      tipo: denuncias.tipo,
-      resumen: denuncias.resumen,
-      motivo: denuncias.motivo,
-      createdAt: denuncias.createdAt,
+      id: posts.id,
+      titulo: posts.titulo,
+      contenido: posts.contenido,
+      createdAt: posts.createdAt,
+      nombres: perfiles.nombres,
+      apellidos: perfiles.apellidos,
+      categoria: categoriasPosts.nombre,
     })
-    .from(denuncias)
-    .where(eq(denuncias.estado, 'pendiente'))
-    .orderBy(desc(denuncias.createdAt))
+    .from(posts)
+    .innerJoin(perfiles, eq(perfiles.id, posts.autorId))
+    .leftJoin(categoriasPosts, eq(categoriasPosts.id, posts.categoriaId))
+    .where(eq(posts.borrado, false))
+    .orderBy(desc(posts.createdAt))
     .limit(limite);
 }
 
-export async function getRecursosPorAprobar(limite = 5) {
+export async function getAuditoriaReciente(limite = 3) {
   return db
-    .select({
-      id: resources.id,
-      titulo: resources.title,
-      nombres: perfiles.nombres,
-      apellidos: perfiles.apellidos,
-      createdAt: resources.createdAt,
-    })
-    .from(resources)
-    .innerJoin(perfiles, eq(perfiles.id, resources.uploadedBy))
-    .where(and(eq(resources.estadoModeracion, 'pendiente'), eq(resources.activo, true)))
-    .orderBy(asc(resources.createdAt))
+    .select({ id: auditorias.id, accion: auditorias.accion, entidad: auditorias.entidad, createdAt: auditorias.createdAt })
+    .from(auditorias)
+    .orderBy(desc(auditorias.createdAt))
     .limit(limite);
 }
 
@@ -185,32 +177,17 @@ export async function getProximosEventos(limite = 5) {
     .limit(limite);
 }
 
-export async function getUsuariosRecientes(limite = 5) {
-  return db
-    .select({
-      id: perfiles.id,
-      nombres: perfiles.nombres,
-      apellidos: perfiles.apellidos,
-      carrera: perfiles.carrera,
-      createdAt: perfiles.createdAt,
-    })
-    .from(perfiles)
-    .orderBy(desc(perfiles.createdAt))
-    .limit(limite);
-}
+/** Altas por mes de los ultimos 6 meses, para la mini grafica del numero principal. */
+export async function getUsuariosNuevosPorMes() {
+  const rows = await db.execute<{ inicio: string; total: number }>(sql`
+    with rango as (
+      select generate_series(date_trunc('month', now()) - interval '5 month', date_trunc('month', now()), interval '1 month') as inicio
+    )
+    select to_char(r.inicio, 'YYYY-MM-DD') as inicio, count(p.id)::int as total
+    from rango r
+    left join ${perfiles} p on p.created_at >= r.inicio and p.created_at < r.inicio + interval '1 month'
+    group by r.inicio order by r.inicio`);
 
-export async function getAuditoriaReciente(limite = 6) {
-  return db
-    .select({
-      id: auditorias.id,
-      accion: auditorias.accion,
-      entidad: auditorias.entidad,
-      createdAt: auditorias.createdAt,
-      nombres: perfiles.nombres,
-      apellidos: perfiles.apellidos,
-    })
-    .from(auditorias)
-    .leftJoin(perfiles, eq(perfiles.id, auditorias.usuarioId))
-    .orderBy(desc(auditorias.createdAt))
-    .limit(limite);
+  const fmt = new Intl.DateTimeFormat('es-HN', { month: 'short', timeZone: 'UTC' });
+  return [...rows].map((r) => ({ etiqueta: fmt.format(new Date(r.inicio)), valor: r.total }));
 }

@@ -1,8 +1,10 @@
 import { History } from 'lucide-react';
 import { requirePagePermission } from '@/lib/rbac/require-page-permission';
-import { listarAuditorias } from '@/lib/db/queries/auditorias';
+import { listarAuditorias, contarAuditorias } from '@/lib/db/queries/auditorias';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Paginacion } from '@/components/admin/paginacion';
+import { leerPagina } from '@/lib/helpers/paginacion';
 
 export const metadata = { title: 'Auditorías — Admin UNICAH Connect' };
 
@@ -11,15 +13,16 @@ const fechaFmt = new Intl.DateTimeFormat('es-HN', { dateStyle: 'short', timeStyl
 const json = (valor: unknown) => (valor == null ? '—' : JSON.stringify(valor, null, 1));
 
 // Solo lectura por diseño (RULES.md §4): no hay acciones de crear ni editar.
-export default async function AuditoriasPage() {
+export default async function AuditoriasPage({ searchParams }: { searchParams: Promise<{ pagina?: string }> }) {
   await requirePagePermission('auditorias.view');
-  const registros = await listarAuditorias();
+  const pagina = leerPagina((await searchParams).pagina);
+  const [registros, total] = await Promise.all([listarAuditorias(pagina), contarAuditorias()]);
 
   return (
     <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-bold">Auditorías</h1>
-        <p className="text-sm text-muted-foreground">Últimas {registros.length} acciones registradas en la plataforma.</p>
+        <p className="text-sm text-muted-foreground">{total} acciones registradas en la plataforma.</p>
       </div>
       <div className="overflow-x-auto rounded-lg border bg-white">
         <Table>
@@ -69,6 +72,7 @@ export default async function AuditoriasPage() {
           </TableBody>
         </Table>
       </div>
+      <Paginacion pagina={pagina} total={total} ruta="/admin/auditorias" />
     </div>
   );
 }
