@@ -1,36 +1,82 @@
-import { eq, and, or, ilike, desc, asc, sql } from 'drizzle-orm';
+import { eq, and, or, ilike, desc, asc, sql, getTableColumns, type SQL } from 'drizzle-orm';
 import { db } from '@/lib/db';
-import { resources, resourceCategories } from '@/lib/db/schema';
+import { resources, resourceCategories, asignaturas, carreras, campus } from '@/lib/db/schema';
 import type { NewResource } from '@/lib/db/schema';
+import type { FormatoRecurso } from '@/lib/helpers/formato-recurso';
+import { patronContiene } from '@/lib/helpers/escape-like';
+import { filtroCampus } from './catalogos';
 
 export type { Resource, ResourceCategory } from '@/lib/db/schema';
 
 export type ResourceFilters = {
   categoryId?: string;
-  subject?: string;
+  carreraId?: string;
+  asignaturaId?: string;
+  formato?: FormatoRecurso;
   search?: string;
+  /** RF-03: null o ausente = todos los campus. */
+  campusId?: string | null;
+  limit?: number;
 };
 
-export async function getResources(filters: ResourceFilters = {}) {
-  const conditions = [eq(resources.activo, true)];
-  if (filters.categoryId) conditions.push(eq(resources.categoryId, filters.categoryId));
-  if (filters.subject) conditions.push(eq(resources.subject, filters.subject));
-  if (filters.search) {
-    conditions.push(
-      or(ilike(resources.title, `%${filters.search}%`), ilike(resources.description, `%${filters.search}%`))!
-    );
-  }
+// Cada recurso viene con los nombres de su clasificacion para mostrarlos sin otra consulta.
+const columnasConClasificacion = {
+  ...getTableColumns(resources),
+  asignaturaCodigo: asignaturas.codigo,
+  asignaturaNombre: asignaturas.nombre,
+  carreraNombre: carreras.nombre,
+  campusNombre: campus.nombre,
+};
 
+function selectConClasificacion() {
   return db
-    .select()
+    .select(columnasConClasificacion)
     .from(resources)
+    .leftJoin(asignaturas, eq(resources.asignaturaId, asignaturas.id))
+    .leftJoin(carreras, eq(resources.carreraId, carreras.id))
+    .leftJoin(campus, eq(resources.campusId, campus.id));
+}
+
+export type ResourceListItem = Awaited<ReturnType<typeof getResources>>[number];
+
+function condicionBusqueda(texto: string): SQL {
+  const patron = patronContiene(texto);
+  return or(
+    ilike(resources.title, patron),
+    ilike(resources.description, patron),
+    ilike(resources.subject, patron),
+    ilike(asignaturas.nombre, patron),
+    ilike(asignaturas.codigo, patron)
+  )!;
+}
+
+export async function getResources(filters: ResourceFilters = {}) {
+  const conditions: (SQL | undefined)[] = [eq(resources.activo, true)];
+  conditions.push(filtroCampus(resources.campusId, filters.campusId ?? null));
+  if (filters.categoryId) conditions.push(eq(resources.categoryId, filters.categoryId));
+  if (filters.carreraId) conditions.push(eq(resources.carreraId, filters.carreraId));
+  if (filters.asignaturaId) conditions.push(eq(resources.asignaturaId, filters.asignaturaId));
+  if (filters.formato) conditions.push(eq(resources.formato, filters.formato));
+  if (filters.search?.trim()) conditions.push(condicionBusqueda(filters.search));
+
+  const query = selectConClasificacion()
     .where(and(...conditions))
     .orderBy(desc(resources.createdAt));
+  return filters.limit ? query.limit(filters.limit) : query;
 }
 
 export async function getResourceById(id: string) {
-  const [row] = await db.select().from(resources).where(eq(resources.id, id)).limit(1);
+  const [row] = await selectConClasificacion().where(eq(resources.id, id)).limit(1);
   return row ?? null;
+}
+
+export async function existeRecursoConArchivo(filePath: string) {
+  const [row] = await db
+    .select({ id: resources.id })
+    .from(resources)
+    .where(eq(resources.filePath, filePath))
+    .limit(1);
+  return Boolean(row);
 }
 
 export async function createResource(data: NewResource) {
@@ -65,11 +111,11 @@ export async function incrementDownloadCount(id: string) {
   return row ?? null;
 }
 
-export async function getFeaturedResources(limit = 6) {
-  return db
-    .select()
-    .from(resources)
-    .where(and(eq(resources.activo, true), eq(resources.isFeatured, true)))
+export async function getFeaturedResources(limit = 6, campusId: string | null = null) {
+  return selectConClasificacion()
+    .where(
+      and(eq(resources.activo, true), eq(resources.isFeatured, true), filtroCampus(resources.campusId, campusId))
+    )
     .orderBy(desc(resources.createdAt))
     .limit(limit);
 }

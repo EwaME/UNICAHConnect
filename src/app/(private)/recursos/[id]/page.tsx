@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
-import { Calendar, User } from 'lucide-react';
+import { Calendar, MapPin, ShieldCheck, User } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import { getUserPermissions, can } from '@/lib/rbac/get-user-permissions';
 import { getResourceById, getResourceCategories } from '@/lib/db/queries/resources';
@@ -8,6 +8,8 @@ import { getPerfilById } from '@/lib/db/queries/perfiles';
 import { Badge } from '@/components/ui/badge';
 import { ResourcePreview } from '@/components/resources/ResourcePreview';
 import { DeactivateResourceButton } from '@/components/resources/DeactivateResourceButton';
+import { asignaturaLabel } from '@/components/resources/ResourceCard';
+import { FORMATOS_RECURSO } from '@/lib/helpers/formato-recurso';
 
 export async function generateMetadata({
   params,
@@ -38,6 +40,7 @@ export default async function RecursoDetallePage({ params }: { params: Promise<{
     getResourceCategories(),
   ]);
   const categoria = categorias.find((c) => c.id === recurso.categoryId);
+  const asignatura = asignaturaLabel(recurso);
 
   const fecha = new Date(recurso.createdAt).toLocaleDateString('es-HN', {
     day: 'numeric',
@@ -50,8 +53,10 @@ export default async function RecursoDetallePage({ params }: { params: Promise<{
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
+            {recurso.formato && <Badge variant="secondary">{FORMATOS_RECURSO[recurso.formato]}</Badge>}
             {categoria && <Badge variant="secondary">{categoria.name}</Badge>}
-            {recurso.subject && <Badge variant="outline">{recurso.subject}</Badge>}
+            {asignatura && <Badge variant="outline">{asignatura}</Badge>}
+            {recurso.carreraNombre && <Badge variant="outline">{recurso.carreraNombre}</Badge>}
           </div>
           <h1 className="text-2xl font-bold">{recurso.title}</h1>
           <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
@@ -65,6 +70,10 @@ export default async function RecursoDetallePage({ params }: { params: Promise<{
               <Calendar className="size-4" />
               {fecha}
             </span>
+            <span className="flex items-center gap-1.5">
+              <MapPin className="size-4" />
+              {recurso.campusNombre ?? 'Todos los campus'}
+            </span>
           </div>
         </div>
 
@@ -74,6 +83,13 @@ export default async function RecursoDetallePage({ params }: { params: Promise<{
       {recurso.description && <p className="whitespace-pre-line text-sm text-muted-foreground">{recurso.description}</p>}
 
       <ResourcePreview recurso={recurso} />
+
+      {recurso.declaracionAutoria && (
+        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <ShieldCheck className="size-3.5" />
+          Quien lo publicó declaró ser autor del material o tener permiso para compartirlo.
+        </p>
+      )}
     </div>
   );
 }
