@@ -16,6 +16,7 @@ import {
   Users,
   MessagesSquare,
   Compass,
+  CalendarDays,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -49,6 +50,7 @@ const NAV_ITEMS = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/feed', label: 'Feed & Publicaciones', icon: FileText },
   { href: '/tutorias', label: 'Tutorías', icon: Users },
+  { href: '/eventos', label: 'Eventos', icon: CalendarDays },
   { href: '/chats', label: 'Chats', icon: MessagesSquare },
   { href: '/primer-ingreso', label: 'Primer ingreso', icon: Compass },
   { href: '/perfil', label: 'Mi Perfil', icon: User },
@@ -84,13 +86,13 @@ export function PrivateNavbar({
   return (
     <header className="sticky top-0 z-40 border-b bg-white shadow-sm">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-8">
-        <Link href="/dashboard" className="flex items-center gap-2">
+        <Link href="/dashboard" aria-label="UNICAH Connect, ir al dashboard" className="flex items-center gap-2">
           <GraduationCap className="size-7 text-brand-primary" strokeWidth={1.5} />
           <span className="hidden font-bold text-brand-primary sm:block">UNICAH Connect</span>
         </Link>
 
         {/* Nav desktop */}
-        <nav className="hidden items-center gap-1 md:flex">
+        <nav className="hidden items-center gap-1 xl:flex">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = pathname === item.href;
@@ -113,7 +115,7 @@ export function PrivateNavbar({
         </nav>
 
         <div className="flex items-center gap-2">
-          <CampusSelector campus={campus} valor={campusSeleccionado} className="hidden w-44 lg:flex" />
+          <CampusSelector campus={campus} valor={campusSeleccionado} className="hidden w-44 xl:flex" />
 
           {/* Badge de rol */}
           <span className="hidden rounded-full bg-brand-primary/10 px-2.5 py-0.5 text-xs font-medium capitalize text-brand-primary sm:block">
@@ -143,7 +145,7 @@ export function PrivateNavbar({
           {/* Menú usuario */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="hidden gap-2 md:flex" size="sm">
+              <Button variant="ghost" className="hidden gap-2 xl:flex" size="sm" aria-label={`Menú de ${displayName}`}>
                 <Avatar className="size-7">
                   <AvatarImage src={avatarUrl ?? undefined} />
                   <AvatarFallback className="bg-brand-primary text-white text-xs">
@@ -178,7 +180,7 @@ export function PrivateNavbar({
           {/* Mobile menu */}
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="md:hidden" aria-label="Abrir menú">
+              <Button variant="ghost" size="icon" className="xl:hidden" aria-label="Abrir menú">
                 <Menu className="size-5" />
               </Button>
             </SheetTrigger>
@@ -221,6 +223,15 @@ export function PrivateNavbar({
                     </Link>
                   );
                 })}
+                {puedeAdministrar && (
+                  <Link
+                    href="/admin"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+                  >
+                    Panel Admin
+                  </Link>
+                )}
                 <button
                   onClick={handleLogout}
                   className="mt-4 flex w-full items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium text-destructive hover:bg-destructive/10"

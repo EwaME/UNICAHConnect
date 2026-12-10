@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState, useTransition } from 'react';
+import { useId, useRef, useState, useTransition } from 'react';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -31,6 +31,7 @@ interface Props {
 export function MotivoDialog({ trigger, titulo, descripcion, confirmar, exito, onConfirm }: Props) {
   const id = useId();
   const [open, setOpen] = useState(false);
+  const abridor = useRef<HTMLElement | null>(null);
   const [motivo, setMotivo] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -56,9 +57,22 @@ export function MotivoDialog({ trigger, titulo, descripcion, confirmar, exito, o
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(valor) => {
+        // Se guarda quién abrió el diálogo para devolverle el foco al cerrar (teclado y lectores de pantalla).
+        if (valor) abridor.current = document.activeElement as HTMLElement | null;
+        setOpen(valor);
+      }}
+    >
       <DialogTrigger asChild>{trigger}</DialogTrigger>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent
+        className="sm:max-w-md"
+        onCloseAutoFocus={(e) => {
+          e.preventDefault();
+          abridor.current?.focus();
+        }}
+      >
         <form onSubmit={handleSubmit} className="space-y-4">
           <DialogHeader>
             <DialogTitle>{titulo}</DialogTitle>

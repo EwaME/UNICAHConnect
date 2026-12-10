@@ -177,6 +177,8 @@ export function PostCard({ post, currentUserId, puedeModerar, onPostDeleted }: P
             size="sm"
             onClick={handleLike}
             disabled={isPending}
+            aria-pressed={hasLiked}
+            aria-label={`Me gusta, ${likesCount}`}
             className={`gap-1.5 rounded-full px-3 text-xs font-medium transition-colors ${
               hasLiked
                 ? 'text-rose-600 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/30'
