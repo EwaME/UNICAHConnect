@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react';
 import { requirePagePermission } from '@/lib/rbac/require-page-permission';
 import { PERMISSIONS } from '@/lib/rbac/permissions';
-import { ROLES, ROLES_ORDEN } from '@/lib/rbac/roles';
+import { ROLES, ROLES_ORDEN, ROL_LABEL } from '@/lib/rbac/roles';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 export const metadata = { title: 'Roles y permisos — Admin UNICAH Connect' };
@@ -27,7 +27,7 @@ export default async function RolesPage() {
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {ROLES_ORDEN.map((rol) => (
           <div key={rol} className="rounded-lg border bg-white p-4">
-            <p className="font-semibold">{ROLES[rol].nombre}</p>
+            <p className="font-semibold">{ROL_LABEL[rol]}</p>
             <p className="text-sm text-muted-foreground">{ROLES[rol].descripcion}</p>
           </div>
         ))}
@@ -39,7 +39,7 @@ export default async function RolesPage() {
               <TableHead>Permiso</TableHead>
               {ROLES_ORDEN.map((rol) => (
                 <TableHead key={rol} className="text-center">
-                  {ROLES[rol].nombre}
+                  {ROL_LABEL[rol]}
                 </TableHead>
               ))}
             </TableRow>

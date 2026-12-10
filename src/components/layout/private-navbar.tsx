@@ -9,7 +9,6 @@ import {
   User,
   Menu,
   LogOut,
-  FileText,
   Bell,
   Search,
   Users,
@@ -47,8 +46,7 @@ type Props = {
 };
 
 const NAV_ITEMS = [
-  { href: '/dashboard', label: 'Inicio', icon: LayoutDashboard },
-  { href: '/feed', label: 'Feed', icon: FileText },
+  { href: '/feed', label: 'Inicio', icon: LayoutDashboard },
   { href: '/recursos', label: 'Recursos', icon: BookOpen },
   { href: '/tutorias', label: 'Tutorías', icon: Users },
   { href: '/eventos', label: 'Eventos', icon: CalendarDays },
@@ -102,7 +100,7 @@ export function PrivateNavbar({
   return (
     <header className="sticky top-0 z-40 border-b bg-white">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-8 px-4 sm:px-8">
-        <Link href="/dashboard" aria-label="UNICAH Connect, ir al inicio" className="flex shrink-0 items-center gap-2">
+        <Link href="/feed" aria-label="UNICAH Connect, ir al inicio" className="flex shrink-0 items-center gap-2">
           <GraduationCap className="size-6 text-brand-primary" strokeWidth={1.75} />
           <span className="hidden whitespace-nowrap text-sm font-bold text-brand-primary sm:block">UNICAH Connect</span>
         </Link>
