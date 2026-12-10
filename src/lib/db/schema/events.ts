@@ -1,5 +1,6 @@
 import { pgTable, uuid, text, integer, timestamp, pgEnum, index, unique } from 'drizzle-orm/pg-core';
 import { perfiles } from './usuarios';
+import { campus } from './catalogos';
 
 export const eventStatusEnum = pgEnum('event_status', ['draft', 'published', 'cancelled']);
 export const eventRegistrationStatusEnum = pgEnum('event_registration_status', [
@@ -24,10 +25,16 @@ export const events = pgTable(
       .notNull()
       .references(() => perfiles.id),
     status: eventStatusEnum('status').notNull().default('published'),
+    // NULL = visible en todos los campus (RF-03).
+    campusId: uuid('campus_id').references(() => campus.id),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   },
-  (t) => [index('events_start_at_idx').on(t.startAt), index('events_status_idx').on(t.status)]
+  (t) => [
+    index('events_start_at_idx').on(t.startAt),
+    index('events_status_idx').on(t.status),
+    index('events_campus_id_idx').on(t.campusId),
+  ]
 );
 
 export const eventRegistrations = pgTable(

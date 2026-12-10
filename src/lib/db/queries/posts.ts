@@ -1,6 +1,7 @@
 import { db } from '../index';
 import { posts, categoriasPosts, likesPosts, comentariosPosts, perfiles } from '../schema';
 import { eq, and, desc, sql, ilike } from 'drizzle-orm';
+import { filtroCampus } from './catalogos';
 import type { Post, Category, Comment, PostFilters, CreatePostInput } from '@/types/post';
 
 export const DEFAULT_CATEGORIES: Category[] = [
@@ -54,7 +55,7 @@ export async function listarPostsQuery(
       .from(posts)
       .leftJoin(perfiles, eq(posts.autorId, perfiles.id))
       .leftJoin(categoriasPosts, eq(posts.categoriaId, categoriasPosts.id))
-      .where(eq(posts.borrado, false))
+      .where(and(eq(posts.borrado, false), filtroCampus(posts.campusId, filters.campusId ?? null)))
       .orderBy(desc(posts.createdAt));
 
     const rows = await query;

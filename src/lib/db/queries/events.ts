@@ -2,6 +2,7 @@ import { eq, and, or, ilike, gte, desc, asc, count } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { events, eventRegistrations, perfiles } from '@/lib/db/schema';
 import type { NewEvent, NewEventRegistration } from '@/lib/db/schema';
+import { filtroCampus } from './catalogos';
 
 export type { Event, EventRegistration } from '@/lib/db/schema';
 
@@ -10,6 +11,8 @@ export type EventFilters = {
   upcoming?: boolean;
   search?: string;
   status?: 'draft' | 'published' | 'cancelled';
+  /** RF-03: null o ausente = todos los campus. */
+  campusId?: string | null;
 };
 
 export async function getEvents(filters: EventFilters = {}) {
@@ -17,6 +20,8 @@ export async function getEvents(filters: EventFilters = {}) {
   if (filters.status) conditions.push(eq(events.status, filters.status));
   if (filters.category) conditions.push(eq(events.category, filters.category));
   if (filters.upcoming) conditions.push(gte(events.startAt, new Date()));
+  const porCampus = filtroCampus(events.campusId, filters.campusId ?? null);
+  if (porCampus) conditions.push(porCampus);
   if (filters.search) {
     conditions.push(or(ilike(events.title, `%${filters.search}%`), ilike(events.description, `%${filters.search}%`)));
   }
@@ -117,7 +122,7 @@ export async function getMyRegistrations(userId: string) {
     .orderBy(asc(events.startAt));
 }
 
-export async function getRecommendedEvents(userId: string, limit = 4) {
+export async function getRecommendedEvents(userId: string, limit = 4, campusId: string | null = null) {
   const misCategorias = await db
     .selectDistinct({ category: events.category })
     .from(eventRegistrations)
@@ -134,7 +139,8 @@ export async function getRecommendedEvents(userId: string, limit = 4) {
       and(
         eq(events.status, 'published'),
         gte(events.startAt, new Date()),
-        or(...categorias.map((c) => eq(events.category, c)))
+        or(...categorias.map((c) => eq(events.category, c))),
+        filtroCampus(events.campusId, campusId)
       )
     )
     .orderBy(asc(events.startAt))

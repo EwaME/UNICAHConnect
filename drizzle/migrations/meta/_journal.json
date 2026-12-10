@@ -43,6 +43,34 @@
       "when": 1796826175665,
       "tag": "0005_limpiar_perfil_al_borrar_usuario",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796850747171,
+      "tag": "0006_bucket_videos",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796851565301,
+      "tag": "0007_catalogos_campus",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796876662383,
+      "tag": "0008_asignatura_carreras",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796876803392,
+      "tag": "0009_repositorio_recursos",
+      "breakpoints": true
     }
   ]
 }

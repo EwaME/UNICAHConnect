@@ -12,6 +12,7 @@ import {
 import { EventCard } from '@/components/events/EventCard';
 import { EventFilters } from '@/components/events/EventFilters';
 import { Button } from '@/components/ui/button';
+import { getCampusSeleccionado } from '@/lib/campus/seleccion';
 
 export const metadata: Metadata = { title: 'Eventos' };
 
@@ -23,6 +24,7 @@ export default async function EventosPage({
   searchParams: Promise<SearchParams>;
 }) {
   const params = await searchParams;
+  const { campusId } = await getCampusSeleccionado();
   const supabase = await createClient();
   const {
     data: { user },
@@ -37,8 +39,9 @@ export default async function EventosPage({
       category: params.category,
       search: params.search,
       upcoming: params.when !== 'all',
+      campusId,
     }),
-    user ? getRecommendedEvents(user.id) : Promise.resolve([]),
+    user ? getRecommendedEvents(user.id, 4, campusId) : Promise.resolve([]),
   ]);
 
   const eventosConDatos = await Promise.all(

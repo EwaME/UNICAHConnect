@@ -240,7 +240,7 @@ export function CreatePostModal({
 
           {/* Subida de Imagen desde Archivo Local al Bucket publicaciones */}
           <div className="space-y-2">
-            <Label className="text-xs font-medium">Adjuntar Imagen (Bucket publicaciones)</Label>
+            <Label className="text-xs font-medium">Adjuntar imagen</Label>
             <input
               type="file"
               ref={fileInputRef}
