@@ -16,6 +16,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const displayName = nombreCompleto || user.email || 'Usuario';
   const email = user.email ?? null;
 
+  // Sin ningún permiso de panel (p. ej. un estudiante) no se dibuja la barra lateral:
+  // la página lo manda a /admin/sin-acceso y no debe verse un panel vacío con su nombre.
+  if (permissions.length === 0) {
+    return <main className="admin-theme flex min-h-screen items-center justify-center bg-muted p-6">{children}</main>;
+  }
+
   return (
     <div className="admin-theme flex min-h-screen flex-col bg-muted md:flex-row">
       <AdminSidebar permissions={permissions} displayName={displayName} email={email} />
