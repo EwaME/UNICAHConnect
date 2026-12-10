@@ -58,3 +58,48 @@
 - **Búsqueda global (RF-07)**: cubre recursos y publicaciones, respeta el campus
   elegido y escapa los comodines de `ILIKE`. Los tutores se agregarán cuando exista
   el módulo de tutorías (Persona B).
+
+## Persona B — Tutorías
+
+- **Tutor es una capacidad, no un rol.** Cualquier usuario activo crea su registro en
+  `tutores` (id = id del perfil) desde `/tutorias/perfil-tutor`. No se toca
+  `user_roles` ni se agregan permisos RBAC: igual que subir un recurso, ofrecer o pedir
+  tutorías está abierto a todo usuario con sesión y cuenta no suspendida
+  (`getActiveUser`). La autorización sale de ser parte de la solicitud: cada acción
+  verifica si el usuario es el tutor o el estudiante (`parteEnSolicitud`), y las
+  queries de listado filtran siempre por participante. Nadie más puede ver ni cambiar
+  una solicitud.
+- **Estados de la solicitud.** `pendiente → aceptada | rechazada | cancelada` y
+  `aceptada → completada | cancelada`. Solo el tutor acepta, rechaza y completa; las
+  dos partes pueden cancelar. Las reglas viven en `src/lib/helpers/tutorias.ts`
+  (funciones puras, con pruebas en `tutorias.test.ts`) y se repiten en la base con un
+  trigger (`validar_transicion_solicitud_tutoria`). El `UPDATE` es condicional
+  (`WHERE estado = <estado leído>`), así que si tutor y estudiante actúan a la vez,
+  solo gana uno y el otro recibe "la solicitud cambió".
+- **Valoraciones.** Una por solicitud (`UNIQUE solicitud_id`), solo del estudiante y
+  solo si la tutoría está completada. Se valida en la action y en un trigger
+  (`validar_valoracion_tutoria`). Son públicas en el perfil del tutor y muestran el
+  nombre y la inicial del apellido de quien valoró.
+- **Coordinación sin chat privado.** La solicitud lleva fecha, lugar y nota. Al
+  rechazar o cancelar se puede dejar un motivo. Cuando la solicitud está aceptada, cada
+  parte ve el correo institucional de la otra; el teléfono y el número de cuenta nunca
+  se muestran.
+- **Una solicitud pendiente por pareja estudiante–tutor** (índice único parcial), para
+  evitar spam. Cuando la solicitud se resuelve, se puede pedir otra.
+- **Asignaturas del catálogo.** `tutor_asignaturas` y `solicitudes_tutoria` apuntan a
+  `asignaturas.id` (catálogo de Persona C), sin cascade porque el catálogo desactiva
+  en vez de borrar. Una asignatura desactivada deja de mostrarse en el perfil del
+  tutor y en los filtros, y ya no se puede pedir; las solicitudes viejas conservan su
+  referencia. El formulario de tutor busca en el catálogo por nombre o código.
+- **Campus (RF-03).** El directorio usa el selector de campus global
+  (`getCampusSeleccionado`), no un filtro propio. Como `perfiles.campus` guarda el
+  nombre del campus (texto), se filtra por el nombre del campus elegido.
+- **Asignaturas y horarios se reemplazan completos** al guardar el perfil de tutor.
+  Son atributos del perfil, no registros con historial, así que no aplica el borrado
+  lógico. El perfil de tutor no se borra: se pausa (`tutores.activo = false`) y deja de
+  aparecer en el directorio. Las solicitudes en curso siguen activas.
+- **Completar no exige que la fecha haya pasado**, para no bloquear demostraciones. Si
+  el piloto lo pide, se agrega la condición en `evaluarTransicion`.
+- **Notificaciones.** En la aplicación (`notificar`, tipo `tutoria`) en cada cambio de
+  estado y al recibir una valoración. El aviso por correo queda pendiente hasta que
+  exista el SMTP propio (Persona A).

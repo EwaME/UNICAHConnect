@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { getPerfilById } from '@/lib/db/queries/perfiles';
-import { User, BookOpen, Calendar, FileText } from 'lucide-react';
+import { User, BookOpen, Calendar, FileText, Users } from 'lucide-react';
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -24,6 +24,13 @@ export default async function DashboardPage() {
   const nombre = perfil?.nombres ?? user.email ?? 'Estudiante';
 
   const acciones = [
+    {
+      href: '/tutorias',
+      icon: Users,
+      titulo: 'Tutorías',
+      descripcion: 'Encuentra un tutor o comparte lo que sabes',
+      color: 'text-amber-600 bg-amber-50',
+    },
     {
       href: '/perfil',
       icon: User,

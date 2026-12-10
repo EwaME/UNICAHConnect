@@ -1,8 +1,14 @@
 import type { Metadata } from 'next';
-import { GraduationCap } from 'lucide-react';
+import { GraduationCap, Users, BookOpen, Calendar } from 'lucide-react';
 import { AuthTabs } from '@/components/auth/auth-tabs';
 
 export const metadata: Metadata = { title: 'Acceder — UNICAH Connect' };
+
+const BENEFICIOS = [
+  { icon: Users, texto: 'Encuentra tutores por asignatura' },
+  { icon: BookOpen, texto: 'Comparte y descarga material de estudio' },
+  { icon: Calendar, texto: 'Entérate de los eventos del campus' },
+];
 
 export default async function LoginPage({
   searchParams,
@@ -23,24 +29,14 @@ export default async function LoginPage({
             Portal académico del Campus Dios Espíritu Santo
           </p>
         </div>
-        <div className="mt-8 grid grid-cols-2 gap-4 text-center text-sm text-white/70">
-          <div>
-            <p className="text-2xl font-bold text-white">350+</p>
-            <p>Estudiantes</p>
-          </div>
-          <div>
-            <p className="text-2xl font-bold text-white">45+</p>
-            <p>Tutores activos</p>
-          </div>
-          <div>
-            <p className="text-2xl font-bold text-white">120+</p>
-            <p>Tutorías realizadas</p>
-          </div>
-          <div>
-            <p className="text-2xl font-bold text-white">95%</p>
-            <p>Satisfacción</p>
-          </div>
-        </div>
+        <ul className="mt-8 space-y-3 text-sm text-white/80">
+          {BENEFICIOS.map(({ icon: Icon, texto }) => (
+            <li key={texto} className="flex items-center gap-3">
+              <Icon className="size-5 shrink-0 text-white" />
+              {texto}
+            </li>
+          ))}
+        </ul>
       </div>
 
       {/* Panel derecho — formularios */}

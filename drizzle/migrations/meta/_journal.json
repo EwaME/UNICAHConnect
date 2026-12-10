@@ -71,6 +71,13 @@
       "when": 1796876803392,
       "tag": "0009_repositorio_recursos",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796881804776,
+      "tag": "0010_tutorias",
+      "breakpoints": true
     }
   ]
 }

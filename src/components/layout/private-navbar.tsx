@@ -13,6 +13,7 @@ import {
   FileText,
   Bell,
   Search,
+  Users,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -45,6 +46,7 @@ type Props = {
 const NAV_ITEMS = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/feed', label: 'Feed & Publicaciones', icon: FileText },
+  { href: '/tutorias', label: 'Tutorías', icon: Users },
   { href: '/perfil', label: 'Mi Perfil', icon: User },
 ];
 
