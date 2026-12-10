@@ -1,24 +1,27 @@
 import { AlertTriangle } from 'lucide-react';
 import { requirePagePermission } from '@/lib/rbac/require-page-permission';
-import { listarErrores, purgarErroresAntiguos } from '@/lib/db/queries/errores';
+import { listarErrores, contarErrores, purgarErroresAntiguos } from '@/lib/db/queries/errores';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Paginacion } from '@/components/admin/paginacion';
+import { leerPagina } from '@/lib/helpers/paginacion';
 
 export const metadata = { title: 'Errores — Admin UNICAH Connect' };
 
 const fechaFmt = new Intl.DateTimeFormat('es-HN', { dateStyle: 'short', timeStyle: 'medium' });
 
-export default async function ErroresPage() {
+export default async function ErroresPage({ searchParams }: { searchParams: Promise<{ pagina?: string }> }) {
   await requirePagePermission('errores.view');
   // Retencion de 30 dias: se limpia al consultar, sin necesidad de un cron.
   await purgarErroresAntiguos(30).catch(() => undefined);
-  const errores = await listarErrores();
+  const pagina = leerPagina((await searchParams).pagina);
+  const [errores, total] = await Promise.all([listarErrores(pagina), contarErrores()]);
 
   return (
     <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-bold">Errores de la aplicación</h1>
         <p className="text-sm text-muted-foreground">
-          Últimos {errores.length} errores no controlados del servidor (se conservan 30 días).
+          {total} errores no controlados del servidor (se conservan 30 días).
         </p>
       </div>
       <div className="rounded-lg border bg-white">
@@ -63,6 +66,7 @@ export default async function ErroresPage() {
           </TableBody>
         </Table>
       </div>
+      <Paginacion pagina={pagina} total={total} ruta="/admin/errores" />
     </div>
   );
 }

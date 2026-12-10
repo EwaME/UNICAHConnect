@@ -2,8 +2,13 @@ import 'server-only';
 import { desc, eq } from 'drizzle-orm';
 import { db } from '../index';
 import { auditorias, perfiles } from '../schema';
+import { POR_PAGINA, desplazamiento } from '@/lib/helpers/paginacion';
 
-export async function listarAuditorias(limite = 300) {
+export async function contarAuditorias() {
+  return db.$count(auditorias);
+}
+
+export async function listarAuditorias(pagina = 1) {
   return db
     .select({
       id: auditorias.id,
@@ -20,5 +25,6 @@ export async function listarAuditorias(limite = 300) {
     .from(auditorias)
     .leftJoin(perfiles, eq(auditorias.usuarioId, perfiles.id))
     .orderBy(desc(auditorias.createdAt))
-    .limit(limite);
+    .limit(POR_PAGINA)
+    .offset(desplazamiento(pagina));
 }

@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import { Inbox } from 'lucide-react';
 import { requirePagePermission } from '@/lib/rbac/require-page-permission';
-import { listarRecursosAdmin } from '@/lib/db/queries/resources';
+import { listarRecursosAdmin, contarRecursosAdmin } from '@/lib/db/queries/resources';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { EstadoModeracion } from '@/lib/db/schema';
 import { RecursoAcciones } from './recursos-client';
+import { Paginacion } from '@/components/admin/paginacion';
+import { leerPagina } from '@/lib/helpers/paginacion';
 
 export const metadata = { title: 'Recursos — Admin UNICAH Connect' };
 
@@ -17,16 +19,17 @@ const MODERACION: Record<EstadoModeracion, { label: string; variant: 'secondary'
   rechazado: { label: 'Rechazado', variant: 'destructive' },
 };
 
-export default async function RecursosAdminPage() {
+export default async function RecursosAdminPage({ searchParams }: { searchParams: Promise<{ pagina?: string }> }) {
   const { permissions } = await requirePagePermission('recursos.view');
-  const recursos = await listarRecursosAdmin();
+  const pagina = leerPagina((await searchParams).pagina);
+  const [recursos, total] = await Promise.all([listarRecursosAdmin(pagina), contarRecursosAdmin()]);
 
   return (
     <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-bold">Recursos</h1>
         <p className="text-sm text-muted-foreground">
-          Últimos {recursos.length} recursos. Los pendientes se aprueban en{' '}
+          {total} recursos. Los pendientes se aprueban en{' '}
           <Link href="/admin/moderacion" className="underline">
             Moderación
           </Link>
@@ -84,6 +87,7 @@ export default async function RecursosAdminPage() {
           </TableBody>
         </Table>
       </div>
+      <Paginacion pagina={pagina} total={total} ruta="/admin/recursos" />
     </div>
   );
 }

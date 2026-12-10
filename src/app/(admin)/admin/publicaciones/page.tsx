@@ -1,18 +1,21 @@
 import Link from 'next/link';
 import { Inbox } from 'lucide-react';
 import { requirePagePermission } from '@/lib/rbac/require-page-permission';
-import { listarPostsAdmin } from '@/lib/db/queries/posts';
+import { listarPostsAdmin, contarPostsAdmin } from '@/lib/db/queries/posts';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PublicacionAcciones } from './publicaciones-client';
+import { Paginacion } from '@/components/admin/paginacion';
+import { leerPagina } from '@/lib/helpers/paginacion';
 
 export const metadata = { title: 'Publicaciones — Admin UNICAH Connect' };
 
 const fechaFmt = new Intl.DateTimeFormat('es-HN', { dateStyle: 'short', timeStyle: 'short' });
 
-export default async function PublicacionesAdminPage() {
+export default async function PublicacionesAdminPage({ searchParams }: { searchParams: Promise<{ pagina?: string }> }) {
   const { permissions } = await requirePagePermission('publicaciones.view');
-  const posts = await listarPostsAdmin();
+  const pagina = leerPagina((await searchParams).pagina);
+  const [posts, total] = await Promise.all([listarPostsAdmin(pagina), contarPostsAdmin()]);
   const puedeRetirar = permissions.has('publicaciones.deactivate');
   const puedeRestaurar = permissions.has('publicaciones.edit');
 
@@ -20,7 +23,7 @@ export default async function PublicacionesAdminPage() {
     <div className="space-y-4">
       <div>
         <h1 className="text-2xl font-bold">Publicaciones</h1>
-        <p className="text-sm text-muted-foreground">Últimas {posts.length} publicaciones del feed, incluidas las retiradas.</p>
+        <p className="text-sm text-muted-foreground">{total} publicaciones del feed, incluidas las retiradas.</p>
       </div>
       <div className="overflow-x-auto rounded-lg border bg-white">
         <Table>
@@ -74,6 +77,7 @@ export default async function PublicacionesAdminPage() {
           </TableBody>
         </Table>
       </div>
+      <Paginacion pagina={pagina} total={total} ruta="/admin/publicaciones" />
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { posts, categoriasPosts, likesPosts, comentariosPosts, perfiles } from '
 import { eq, and, desc, sql, ilike } from 'drizzle-orm';
 import { filtroCampus } from './catalogos';
 import type { Post, Category, Comment, PostFilters, CreatePostInput } from '@/types/post';
+import { POR_PAGINA, desplazamiento } from '@/lib/helpers/paginacion';
 
 export const DEFAULT_CATEGORIES: Category[] = [
   { id: 'cat-anuncios', nombre: 'Anuncios Generales', slug: 'anuncios-generales', descripcion: 'Información general para todo el campus' },
@@ -360,7 +361,11 @@ export async function listarComentariosQuery(postId: string): Promise<Comment[]>
 }
 
 /** Panel admin: incluye las borradas para poder restaurarlas. */
-export async function listarPostsAdmin(limite = 300) {
+export async function contarPostsAdmin() {
+  return db.$count(posts);
+}
+
+export async function listarPostsAdmin(pagina = 1) {
   return db
     .select({
       id: posts.id,
@@ -376,7 +381,8 @@ export async function listarPostsAdmin(limite = 300) {
     .leftJoin(perfiles, eq(posts.autorId, perfiles.id))
     .leftJoin(categoriasPosts, eq(posts.categoriaId, categoriasPosts.id))
     .orderBy(desc(posts.createdAt))
-    .limit(limite);
+    .limit(POR_PAGINA)
+    .offset(desplazamiento(pagina));
 }
 
 export type PostAdmin = Awaited<ReturnType<typeof listarPostsAdmin>>[number];

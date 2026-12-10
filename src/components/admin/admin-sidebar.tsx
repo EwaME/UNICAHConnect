@@ -42,7 +42,7 @@ function NavLinks({
             onClick={onNavigate}
             title={collapsed ? item.label : undefined}
             className={cn(
-              'flex items-center gap-2 rounded-md px-3 py-2 text-sm transition-colors',
+              'flex shrink-0 items-center gap-2 rounded-md px-3 py-1.5 text-sm transition-colors',
               collapsed && 'justify-center px-0',
               active
                 ? 'bg-sidebar-primary text-sidebar-primary-foreground'
@@ -155,7 +155,7 @@ export function AdminSidebar({ permissions, displayName, email }: Props) {
       {/* Sidebar fija — desktop */}
       <nav
         className={cn(
-          'hidden flex-col border-r bg-sidebar text-sidebar-foreground transition-[width] duration-200 md:flex',
+          'sticky top-0 hidden h-screen shrink-0 flex-col self-start border-r bg-sidebar text-sidebar-foreground transition-[width] duration-200 md:flex',
           collapsed ? 'w-16' : 'w-60'
         )}
       >
@@ -183,7 +183,7 @@ export function AdminSidebar({ permissions, displayName, email }: Props) {
           </button>
         </div>
 
-        <div className="flex flex-1 flex-col gap-1 p-4">
+        <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto p-3">
           <NavLinks items={items} pathname={pathname} collapsed={collapsed} />
         </div>
 
