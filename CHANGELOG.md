@@ -1,5 +1,25 @@
 # Changelog
 
+## Persona D — Moderación, administración y comunidad
+
+- **Borrar publicaciones** ahora se guarda (`borrado = true`) y se audita; lo pueden hacer
+  el autor o un moderador. No se aceptan comentarios ni "me gusta" en publicaciones borradas.
+- **Denuncias** (RF-10): botón Denunciar en publicaciones, comentarios, recursos, perfiles
+  de tutor y mensajes de chat.
+- **Moderación** (RF-11, `/admin/moderacion`): retirar contenido o descartar denuncias con
+  motivo; aprobar o rechazar recursos. Los recursos nuevos entran como pendientes.
+- **Panel**: páginas de publicaciones, recursos, eventos, roles y auditorías.
+- **Usuarios** (RF-12): suspender pide motivo y queda en auditoría.
+- **Legal**: normas de uso, privacidad y derechos de autor en `/legal/...`; cada usuario
+  debe aceptarlas una vez (`/aceptar-normas`).
+- **Chats por asignatura** (RF-08, `/chats`): salas públicas en tiempo real.
+- **Consejos, experiencias y primer ingreso** (RF-14 y RF-15): categorías nuevas del feed y
+  página `/primer-ingreso`.
+- Migración `drizzle/migrations/0011_moderacion_chats_normas.sql`; después correr
+  `pnpm seed:rbac` para el permiso `moderacion`.
+- Pruebas de permisos por rol y de validaciones. Detalle en
+  `docs/MANUAL-TECNICO-MODERACION.md`.
+
 ## Persona B — Tutorías
 
 - **Login**: se quitaron las cifras de ejemplo (350+ estudiantes, 45+ tutores...) del

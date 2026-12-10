@@ -41,6 +41,9 @@ export const PERMISSIONS: PermissionDef[] = [
   // Integrante 4 — Dashboard Admin
   ...viewOnly('reportes', 'Reportes'),
 
+  // Persona D — Denuncias y cola de moderación (RF-10, RF-11)
+  ...viewEdit('moderacion', 'Moderación'),
+
   // Persona C — Catálogos académicos
   ...fullCrud('campus', 'Campus'),
   ...fullCrud('carreras', 'Carreras'),

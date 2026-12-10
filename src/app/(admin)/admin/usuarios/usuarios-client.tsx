@@ -76,9 +76,15 @@ export function UsuariosClient({ usuarios, total, busqueda, rolFiltro, currentUs
   }
 
   async function handleToggleActivo(usuario: Perfil) {
-    const action = usuario.activo ? desactivarUsuarioAction : activarUsuarioAction;
+    let result;
+    if (usuario.activo) {
+      const motivo = prompt(`Motivo de la suspensión de ${usuario.nombres} ${usuario.apellidos}:`);
+      if (motivo === null) return;
+      result = await desactivarUsuarioAction(usuario.id, motivo);
+    } else {
+      result = await activarUsuarioAction(usuario.id);
+    }
     const label = usuario.activo ? 'desactivado' : 'activado';
-    const result = await action(usuario.id);
     if (result.success) {
       toast.success(`Usuario ${label}.`);
     } else {

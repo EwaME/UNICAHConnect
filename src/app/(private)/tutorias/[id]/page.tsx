@@ -13,6 +13,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Estrellas, EstrellasFijas } from '@/components/tutorias/estrellas';
 import { iniciales } from '@/components/tutorias/tutor-card';
 import { SolicitarTutoriaDialog } from '@/components/tutorias/solicitar-tutoria-dialog';
+import { ReportButton } from '@/components/moderacion/ReportButton';
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -69,22 +70,25 @@ export default async function TutorDetallePage({ params }: Params) {
           </div>
         </div>
 
-        {esPropio ? (
-          <Button variant="outline" asChild>
-            <Link href="/tutorias/perfil-tutor">
-              <Pencil className="mr-2 size-4" />
-              Editar mi perfil
-            </Link>
-          </Button>
-        ) : !tutor.activo || tutor.asignaturas.length === 0 ? (
-          <Badge variant="outline">No recibe solicitudes por ahora</Badge>
-        ) : pendiente ? (
-          <Button variant="outline" asChild>
-            <Link href="/tutorias/solicitudes">Ya tienes una solicitud pendiente</Link>
-          </Button>
-        ) : (
-          <SolicitarTutoriaDialog tutorId={tutor.id} nombreTutor={tutor.nombres} asignaturas={tutor.asignaturas} />
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {!esPropio && tutor.activo && <ReportButton tipo="perfil" objetoId={tutor.id} />}
+          {esPropio ? (
+            <Button variant="outline" asChild>
+              <Link href="/tutorias/perfil-tutor">
+                <Pencil className="mr-2 size-4" />
+                Editar mi perfil
+              </Link>
+            </Button>
+          ) : !tutor.activo || tutor.asignaturas.length === 0 ? (
+            <Badge variant="outline">No recibe solicitudes por ahora</Badge>
+          ) : pendiente ? (
+            <Button variant="outline" asChild>
+              <Link href="/tutorias/solicitudes">Ya tienes una solicitud pendiente</Link>
+            </Button>
+          ) : (
+            <SolicitarTutoriaDialog tutorId={tutor.id} nombreTutor={tutor.nombres} asignaturas={tutor.asignaturas} />
+          )}
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-2">

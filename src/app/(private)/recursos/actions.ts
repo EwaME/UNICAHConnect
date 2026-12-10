@@ -29,6 +29,8 @@ import {
   type SubidaFirmada,
 } from '@/lib/supabase/signed-upload';
 import { logAudit } from '@/lib/audit/log-audit';
+import { getUserPermissions, can } from '@/lib/rbac/get-user-permissions';
+import type { EstadoModeracion } from '@/lib/db/schema';
 import type { ActionResult } from '@/types';
 
 const MENSAJE_VIDEOS_DESHABILITADOS =
@@ -136,6 +138,7 @@ export async function subirRecursoAction(input: unknown): Promise<ActionResult<{
       declaracionAutoria: true,
       autoriaAceptadaAt: new Date(),
       uploadedBy: user.id,
+      estadoModeracion: await estadoInicial(user.id),
     });
   } catch (err) {
     console.error('subirRecursoAction: error al registrar el recurso', err);
@@ -177,6 +180,7 @@ export async function crearRecursoEnlaceAction(input: unknown): Promise<ActionRe
     declaracionAutoria: true,
     autoriaAceptadaAt: new Date(),
     uploadedBy: user.id,
+    estadoModeracion: await estadoInicial(user.id),
   });
 
   await logAudit(user.id, 'CREAR_RECURSO_ENLACE', 'resources', recurso.id, {
@@ -186,6 +190,11 @@ export async function crearRecursoEnlaceAction(input: unknown): Promise<ActionRe
 
   revalidarRecursos();
   return { success: true, data: { id: recurso.id } };
+}
+
+/** RF-11: lo que sube un moderador se publica directo; el resto espera revisión. */
+async function estadoInicial(userId: string): Promise<EstadoModeracion> {
+  return can(await getUserPermissions(userId), 'moderacion.edit') ? 'aprobado' : 'pendiente';
 }
 
 async function assertPuedeModificar(recursoId: string, userId: string, slugAdmin: string) {
@@ -260,10 +269,18 @@ export async function desactivarRecursoAction(id: string): Promise<ActionResult>
 
 /** Descarga de un archivo o apertura de un enlace; ambas cuentan como uso del recurso. */
 export async function incrementarDescargaAction(id: string): Promise<ActionResult<{ url: string }>> {
-  if (!(await getActiveUser())) return { success: false, error: 'No autenticado' };
+  const user = await getActiveUser();
+  if (!user) return { success: false, error: 'No autenticado' };
 
   const recurso = await getResourceById(id);
   if (!recurso || !recurso.activo) return { success: false, error: 'Recurso no disponible' };
+  if (
+    recurso.estadoModeracion !== 'aprobado' &&
+    recurso.uploadedBy !== user.id &&
+    !can(await getUserPermissions(user.id), 'moderacion.view')
+  ) {
+    return { success: false, error: 'Recurso no disponible' };
+  }
 
   const url = recurso.tipo === 'enlace' ? recurso.enlaceUrl : recurso.fileUrl;
   if (!url) return { success: false, error: 'Recurso no disponible' };

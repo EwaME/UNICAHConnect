@@ -194,7 +194,7 @@ export function ResourceUploadForm({
         toast.error(result.error);
         return;
       }
-      toast.success('Recurso publicado correctamente');
+      toast.success('Recurso enviado');
       router.push(`/recursos/${result.data.id}`);
       router.refresh();
     } finally {

@@ -10,6 +10,7 @@ import { formatRelativeTime } from '@/lib/format-date';
 import { addCommentAction } from '@/lib/actions/posts';
 import type { Comment } from '@/types/post';
 import { toast } from 'sonner';
+import { ReportButton } from '@/components/moderacion/ReportButton';
 
 interface CommentSectionProps {
   postId: string;
@@ -139,7 +140,12 @@ export function CommentSection({
                       <span className="text-xs font-semibold text-foreground">
                         {autorNombre}
                       </span>
-                      <span className="text-[10px] text-muted-foreground">{fecha}</span>
+                      <span className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                        {fecha}
+                        {currentUserId && currentUserId !== comment.autorId && (
+                          <ReportButton tipo="comentario" objetoId={comment.id} compacto />
+                        )}
+                      </span>
                     </div>
                     <p className="text-xs text-foreground/90 whitespace-pre-line leading-relaxed">
                       {comment.contenido}

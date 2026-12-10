@@ -25,7 +25,7 @@ export async function crearPerfil(data: NuevoPerfil) {
   return row;
 }
 
-export async function asegurarPerfilUsuario(userId: string, email?: string, userMetadata?: any) {
+export async function asegurarPerfilUsuario(userId: string, email?: string, userMetadata?: { nombres?: string; apellidos?: string; full_name?: string; carrera?: string }) {
   const existente = await getPerfilById(userId);
   if (existente) return existente;
 
@@ -136,4 +136,8 @@ export async function contarAdministradoresActivos() {
     .innerJoin(perfiles, eq(perfiles.id, userRoles.userId))
     .where(and(inArray(roles.nombre, [ROLES.admin.nombre]), eq(perfiles.activo, true)));
   return row?.total ?? 0;
+}
+
+export async function aceptarNormas(id: string) {
+  await db.update(perfiles).set({ normasAceptadasAt: new Date() }).where(eq(perfiles.id, id));
 }

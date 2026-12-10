@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getPostById } from '@/lib/actions/posts';
 import { listarComentariosQuery } from '@/lib/db/queries/posts';
 import { PostCard } from '@/components/feed/PostCard';
+import { getUserPermissions, can } from '@/lib/rbac/get-user-permissions';
 import { CommentSection } from '@/components/feed/CommentSection';
 import { Button } from '@/components/ui/button';
 
@@ -30,9 +31,10 @@ export default async function FeedDetailPage({ params }: PageProps) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const [postRes, comments] = await Promise.all([
+  const [postRes, comments, permisos] = await Promise.all([
     getPostById(id),
     listarComentariosQuery(id),
+    user ? getUserPermissions(user.id) : new Set<string>(),
   ]);
 
   if (!postRes.success || !postRes.data) {
@@ -73,7 +75,11 @@ export default async function FeedDetailPage({ params }: PageProps) {
       </div>
 
       {/* Tarjeta Detallada de la Publicación */}
-      <PostCard post={post} currentUserId={user?.id} />
+      <PostCard
+        post={post}
+        currentUserId={user?.id}
+        puedeModerar={can(permisos, 'publicaciones.deactivate')}
+      />
 
       {/* Sección de Comentarios */}
       <CommentSection

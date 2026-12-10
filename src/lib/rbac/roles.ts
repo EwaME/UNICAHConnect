@@ -31,6 +31,8 @@ export const ROLES: Record<RolUsuario, DefinicionRol> = {
       'recursos.edit',
       'recursos.deactivate',
       'eventos.view',
+      'moderacion.view',
+      'moderacion.edit',
     ],
   },
   docente: {

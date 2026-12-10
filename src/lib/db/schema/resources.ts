@@ -6,6 +6,7 @@ import type { FormatoRecurso } from '@/lib/helpers/formato-recurso';
 import type { ProveedorVideo } from '@/lib/helpers/enlace-video';
 
 export type TipoRecurso = 'archivo' | 'enlace';
+export type EstadoModeracion = 'pendiente' | 'aprobado' | 'rechazado';
 
 export const resourceCategories = pgTable('resource_categories', {
   id: uuid('id').primaryKey().defaultRandom(),
@@ -45,6 +46,9 @@ export const resources = pgTable(
     downloadsCount: integer('downloads_count').notNull().default(0),
     isFeatured: boolean('is_featured').notNull().default(false),
     activo: boolean('activo').notNull().default(true),
+    // RF-11. Los recursos nuevos esperan aprobación; solo 'aprobado' es visible para todos.
+    estadoModeracion: text('estado_moderacion').$type<EstadoModeracion>().notNull().default('pendiente'),
+    motivoRechazo: text('motivo_rechazo'),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   },
@@ -56,6 +60,7 @@ export const resources = pgTable(
     index('resources_carrera_id_idx').on(t.carreraId),
     index('resources_asignatura_id_idx').on(t.asignaturaId),
     index('resources_formato_idx').on(t.formato),
+    index('resources_estado_moderacion_idx').on(t.estadoModeracion),
     check(
       'resources_tipo_contenido_check',
       sql`(${t.tipo} = 'archivo' AND ${t.fileUrl} IS NOT NULL) OR (${t.tipo} = 'enlace' AND ${t.enlaceUrl} IS NOT NULL)`

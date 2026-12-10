@@ -146,3 +146,23 @@ export async function getRecommendedEvents(userId: string, limit = 4, campusId: 
     .orderBy(asc(events.startAt))
     .limit(limit);
 }
+
+/** Panel admin: todos los estados, con su creador. */
+export async function listarEventosAdmin(limite = 300) {
+  return db
+    .select({
+      id: events.id,
+      title: events.title,
+      startAt: events.startAt,
+      status: events.status,
+      location: events.location,
+      creadorNombres: perfiles.nombres,
+      creadorApellidos: perfiles.apellidos,
+    })
+    .from(events)
+    .leftJoin(perfiles, eq(events.createdBy, perfiles.id))
+    .orderBy(desc(events.startAt))
+    .limit(limite);
+}
+
+export type EventoAdmin = Awaited<ReturnType<typeof listarEventosAdmin>>[number];

@@ -1,6 +1,6 @@
 import { eq, and, or, ilike, desc, asc, sql, getTableColumns, type SQL } from 'drizzle-orm';
 import { db } from '@/lib/db';
-import { resources, resourceCategories, asignaturas, carreras, campus } from '@/lib/db/schema';
+import { resources, resourceCategories, asignaturas, carreras, campus, perfiles } from '@/lib/db/schema';
 import type { NewResource } from '@/lib/db/schema';
 import type { FormatoRecurso } from '@/lib/helpers/formato-recurso';
 import { patronContiene } from '@/lib/helpers/escape-like';
@@ -51,7 +51,7 @@ function condicionBusqueda(texto: string): SQL {
 }
 
 export async function getResources(filters: ResourceFilters = {}) {
-  const conditions: (SQL | undefined)[] = [eq(resources.activo, true)];
+  const conditions: (SQL | undefined)[] = [eq(resources.activo, true), eq(resources.estadoModeracion, 'aprobado')];
   conditions.push(filtroCampus(resources.campusId, filters.campusId ?? null));
   if (filters.categoryId) conditions.push(eq(resources.categoryId, filters.categoryId));
   if (filters.carreraId) conditions.push(eq(resources.carreraId, filters.carreraId));
@@ -114,7 +114,12 @@ export async function incrementDownloadCount(id: string) {
 export async function getFeaturedResources(limit = 6, campusId: string | null = null) {
   return selectConClasificacion()
     .where(
-      and(eq(resources.activo, true), eq(resources.isFeatured, true), filtroCampus(resources.campusId, campusId))
+      and(
+        eq(resources.activo, true),
+        eq(resources.estadoModeracion, 'aprobado'),
+        eq(resources.isFeatured, true),
+        filtroCampus(resources.campusId, campusId)
+      )
     )
     .orderBy(desc(resources.createdAt))
     .limit(limit);
@@ -122,4 +127,34 @@ export async function getFeaturedResources(limit = 6, campusId: string | null = 
 
 export async function getResourceCategories() {
   return db.select().from(resourceCategories).orderBy(asc(resourceCategories.name));
+}
+
+/** Panel admin: incluye pendientes, rechazados y desactivados. */
+export async function listarRecursosAdmin(limite = 300) {
+  return db
+    .select({
+      id: resources.id,
+      title: resources.title,
+      tipo: resources.tipo,
+      activo: resources.activo,
+      estadoModeracion: resources.estadoModeracion,
+      createdAt: resources.createdAt,
+      autorNombres: perfiles.nombres,
+      autorApellidos: perfiles.apellidos,
+    })
+    .from(resources)
+    .leftJoin(perfiles, eq(resources.uploadedBy, perfiles.id))
+    .orderBy(desc(resources.createdAt))
+    .limit(limite);
+}
+
+export type RecursoAdmin = Awaited<ReturnType<typeof listarRecursosAdmin>>[number];
+
+export async function activarRecurso(id: string) {
+  const [row] = await db
+    .update(resources)
+    .set({ activo: true, updatedAt: new Date() })
+    .where(eq(resources.id, id))
+    .returning();
+  return row;
 }

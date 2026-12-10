@@ -8,13 +8,31 @@ const MARK = '#F48FB1';
 
 const WIDTH = 480;
 const HEIGHT = 220;
-const PADDING_BOTTOM = 28;
+const PADDING_BOTTOM = 40;
+// Margen lateral: evita que las etiquetas de los extremos se corten.
+const MARGIN_X = 20;
 const PADDING_TOP = 24;
 const CHART_H = HEIGHT - PADDING_BOTTOM - PADDING_TOP;
 
 function roundedTopBarPath(x: number, y: number, w: number, h: number, r: number) {
   const radius = Math.min(r, h);
   return `M${x},${y + h} L${x},${y + radius} Q${x},${y} ${x + radius},${y} L${x + w - radius},${y} Q${x + w},${y} ${x + w},${y + radius} L${x + w},${y + h} Z`;
+}
+
+/** Parte la etiqueta en hasta 2 líneas para que quepa en su columna. */
+function partirEtiqueta(texto: string, max: number): string[] {
+  const lineas: string[] = [];
+  let actual = '';
+  for (const palabra of texto.split(' ')) {
+    if (actual && `${actual} ${palabra}`.length > max) {
+      lineas.push(actual);
+      actual = palabra;
+    } else {
+      actual = actual ? `${actual} ${palabra}` : palabra;
+    }
+  }
+  lineas.push(actual);
+  return lineas.slice(0, 2);
 }
 
 type PublicacionesPorCategoriaDatum = { categoria: string | null; total: number };
@@ -77,11 +95,16 @@ export function PublicacionesPorCategoriaChart({ data }: { data: PublicacionesPo
                   </text>
                   <text
                     x={i * slot + slot / 2}
-                    y={HEIGHT - PADDING_BOTTOM + 16}
+                    y={HEIGHT - PADDING_BOTTOM + 14}
                     textAnchor="middle"
-                    className="fill-muted-foreground text-[10px]"
+                    className="fill-muted-foreground text-[9px]"
                   >
-                    {d.categoria ?? 'Sin categoria'}
+                    <title>{d.categoria ?? 'Sin categoria'}</title>
+                    {partirEtiqueta(d.categoria ?? 'Sin categoria', Math.floor(slot / 5.5)).map((linea, j) => (
+                      <tspan key={j} x={i * slot + slot / 2} dy={j === 0 ? 0 : 11}>
+                        {linea}
+                      </tspan>
+                    ))}
                   </text>
                   <rect
                     x={i * slot}
@@ -118,10 +141,10 @@ type ActividadDiaDatum = { dia: string; valor: number };
 export function ActividadSemanaChart({ data }: { data: ActividadDiaDatum[] }) {
   const [hover, setHover] = useState<number | null>(null);
   const maxValor = Math.max(1, ...data.map((d) => d.valor));
-  const stepX = WIDTH / (data.length - 1);
+  const stepX = (WIDTH - 2 * MARGIN_X) / (data.length - 1);
 
   const points = data.map((d, i) => ({
-    x: i * stepX,
+    x: MARGIN_X + i * stepX,
     y: PADDING_TOP + (1 - d.valor / maxValor) * (CHART_H - 10),
   }));
 

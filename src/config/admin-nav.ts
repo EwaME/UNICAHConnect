@@ -13,6 +13,7 @@ import {
   MapPin,
   GraduationCap,
   BookMarked,
+  Flag,
 } from 'lucide-react';
 
 export type AdminNavItem = {
@@ -22,15 +23,9 @@ export type AdminNavItem = {
   permission: string;
 };
 
-/**
- * PENDIENTE (plan del proyecto, Fase 2, Persona D): aún no existen las páginas de
- * /admin/publicaciones, /admin/eventos, /admin/recursos, /admin/roles y /admin/auditorias,
- * así que esos enlaces dan 404. Se dejan registrados a propósito: sus permisos ya están
- * sembrados y la entrada funciona en cuanto se cree la page.tsx correspondiente.
- * La gestión de eventos y recursos vive hoy en /eventos y /recursos (ver DECISIONS.md).
- */
 export const ADMIN_NAV: AdminNavItem[] = [
   { label: 'Dashboard', href: '/admin', icon: LayoutDashboard, permission: 'dashboard.view' },
+  { label: 'Moderación', href: '/admin/moderacion', icon: Flag, permission: 'moderacion.view' },
   { label: 'Usuarios', href: '/admin/usuarios', icon: Users, permission: 'usuarios.view' },
   { label: 'Solicitudes', href: '/admin/solicitudes', icon: UserPlus, permission: 'solicitudes.view' },
   { label: 'Publicaciones', href: '/admin/publicaciones', icon: FileText, permission: 'publicaciones.view' },

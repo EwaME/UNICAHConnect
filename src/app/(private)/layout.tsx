@@ -22,6 +22,8 @@ export default async function PrivateLayout({ children }: { children: React.Reac
     getCampusSeleccionado(),
   ]);
 
+  if (perfil && !perfil.normasAceptadasAt) redirect('/aceptar-normas');
+
   const displayName = perfil
     ? `${perfil.nombres} ${perfil.apellidos}`.trim()
     : user.email ?? 'Usuario';

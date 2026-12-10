@@ -99,6 +99,8 @@ export function AdminSidebar({ permissions, displayName, email }: Props) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
+    // Se lee tras montar para no romper la hidratación (localStorage no existe en el servidor).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setCollapsed(localStorage.getItem(COLLAPSE_KEY) === 'true');
   }, []);
 

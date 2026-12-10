@@ -21,6 +21,8 @@ export const perfiles = pgTable('perfiles', {
   activo: boolean('activo').default(true).notNull(),
   // Lo fija el trigger al crear la cuenta desde una solicitud de graduado aprobada.
   egresado: boolean('egresado').default(false).notNull(),
+  // NULL = aún no aceptó normas, privacidad y derechos de autor; el layout privado lo exige.
+  normasAceptadasAt: timestamp('normas_aceptadas_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
 });

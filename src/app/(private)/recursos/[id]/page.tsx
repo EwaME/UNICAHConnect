@@ -8,6 +8,7 @@ import { getPerfilById } from '@/lib/db/queries/perfiles';
 import { Badge } from '@/components/ui/badge';
 import { ResourcePreview } from '@/components/resources/ResourcePreview';
 import { DeactivateResourceButton } from '@/components/resources/DeactivateResourceButton';
+import { ReportButton } from '@/components/moderacion/ReportButton';
 import { asignaturaLabel } from '@/components/resources/ResourceCard';
 import { FORMATOS_RECURSO } from '@/lib/helpers/formato-recurso';
 
@@ -34,6 +35,7 @@ export default async function RecursoDetallePage({ params }: { params: Promise<{
   const permisos = user ? await getUserPermissions(user.id) : new Set<string>();
   const esPropietario = user?.id === recurso.uploadedBy;
   const puedeModificar = esPropietario || can(permisos, 'recursos.deactivate');
+  if (recurso.estadoModeracion !== 'aprobado' && !esPropietario && !can(permisos, 'moderacion.view')) notFound();
 
   const [autor, categorias] = await Promise.all([
     getPerfilById(recurso.uploadedBy),
@@ -77,8 +79,19 @@ export default async function RecursoDetallePage({ params }: { params: Promise<{
           </div>
         </div>
 
-        {puedeModificar && <DeactivateResourceButton resourceId={id} />}
+        <div className="flex gap-2">
+          {user && !esPropietario && <ReportButton tipo="recurso" objetoId={id} />}
+          {puedeModificar && <DeactivateResourceButton resourceId={id} />}
+        </div>
       </div>
+
+      {recurso.estadoModeracion !== 'aprobado' && (
+        <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          {recurso.estadoModeracion === 'pendiente'
+            ? 'Este recurso espera la revisión de un moderador. Solo tú y los moderadores pueden verlo.'
+            : `Este recurso fue rechazado${recurso.motivoRechazo ? `: ${recurso.motivoRechazo}` : '.'}`}
+        </p>
+      )}
 
       {recurso.description && <p className="whitespace-pre-line text-sm text-muted-foreground">{recurso.description}</p>}
 

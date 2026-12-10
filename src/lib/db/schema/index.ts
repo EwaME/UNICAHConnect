@@ -9,3 +9,4 @@ export * from "./solicitudes";
 export * from "./notificaciones";
 export * from "./errores";
 export * from "./tutorias";
+export * from "./moderacion";
