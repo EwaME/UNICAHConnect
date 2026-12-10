@@ -40,6 +40,11 @@ export const PERMISSIONS: PermissionDef[] = [
 
   // Integrante 4 — Dashboard Admin
   ...viewOnly('reportes', 'Reportes'),
+
+  // Persona C — Catálogos académicos
+  ...fullCrud('campus', 'Campus'),
+  ...fullCrud('carreras', 'Carreras'),
+  ...fullCrud('asignaturas', 'Asignaturas'),
 ];
 
 export const ALL_PERMISSION_SLUGS = PERMISSIONS.map((p) => p.slug);

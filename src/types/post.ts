@@ -41,6 +41,8 @@ export interface Post {
 export interface PostFilters {
   search?: string;
   categoriaId?: string;
+  /** RF-03: lo fija el servidor desde la cookie del selector, no el cliente. */
+  campusId?: string | null;
   page?: number;
   pageSize?: number;
 }

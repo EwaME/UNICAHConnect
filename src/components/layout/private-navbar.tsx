@@ -12,6 +12,7 @@ import {
   ChevronDown,
   FileText,
   Bell,
+  Search,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -28,6 +29,7 @@ import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
 import type { RolUsuario } from '@/lib/db/schema';
 import { ROL_LABEL } from '@/lib/rbac/roles';
+import { CampusSelector } from '@/components/layout/campus-selector';
 
 type Props = {
   displayName: string;
@@ -36,6 +38,8 @@ type Props = {
   puedeAdministrar: boolean;
   userId: string;
   noLeidas: number;
+  campus: { id: string; nombre: string }[];
+  campusSeleccionado: string;
 };
 
 const NAV_ITEMS = [
@@ -44,7 +48,15 @@ const NAV_ITEMS = [
   { href: '/perfil', label: 'Mi Perfil', icon: User },
 ];
 
-export function PrivateNavbar({ displayName, avatarUrl, rol, puedeAdministrar, noLeidas }: Props) {
+export function PrivateNavbar({
+  displayName,
+  avatarUrl,
+  rol,
+  puedeAdministrar,
+  noLeidas,
+  campus,
+  campusSeleccionado,
+}: Props) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -95,10 +107,18 @@ export function PrivateNavbar({ displayName, avatarUrl, rol, puedeAdministrar, n
         </nav>
 
         <div className="flex items-center gap-2">
+          <CampusSelector campus={campus} valor={campusSeleccionado} className="hidden w-44 lg:flex" />
+
           {/* Badge de rol */}
           <span className="hidden rounded-full bg-brand-primary/10 px-2.5 py-0.5 text-xs font-medium capitalize text-brand-primary sm:block">
             {ROL_LABEL[rol]}
           </span>
+
+          <Button variant="ghost" size="icon" asChild>
+            <Link href="/buscar" aria-label="Buscar recursos y publicaciones">
+              <Search className="size-5" />
+            </Link>
+          </Button>
 
           <Button variant="ghost" size="icon" className="relative" asChild>
             <Link
@@ -171,7 +191,11 @@ export function PrivateNavbar({ displayName, avatarUrl, rol, puedeAdministrar, n
                   </div>
                 </SheetTitle>
               </SheetHeader>
-              <nav className="mt-6 flex flex-col gap-1">
+              <div className="mt-6 space-y-1.5 px-1">
+                <p className="text-xs font-medium text-muted-foreground">Ver contenido de</p>
+                <CampusSelector campus={campus} valor={campusSeleccionado} className="w-full" />
+              </div>
+              <nav className="mt-4 flex flex-col gap-1">
                 {NAV_ITEMS.map((item) => {
                   const Icon = item.icon;
                   const active = pathname === item.href;

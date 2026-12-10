@@ -14,13 +14,15 @@ import {
 } from '@/lib/db/queries/posts';
 import { asegurarPerfilUsuario } from '@/lib/db/queries/perfiles';
 import { notificar } from '@/lib/db/queries/notificaciones';
+import { getCampusSeleccionado } from '@/lib/campus/seleccion';
 import type { Post, Category, Comment, PostFilters } from '@/types/post';
 
 export async function getPosts(filters: PostFilters = {}): Promise<{ success: boolean; data: Post[]; error?: string }> {
   try {
     const user = await getActiveUser();
 
-    const posts = await listarPostsQuery(filters, user?.id);
+    const { campusId } = await getCampusSeleccionado();
+    const posts = await listarPostsQuery({ ...filters, campusId }, user?.id);
     return { success: true, data: posts };
   } catch (error: any) {
     console.error('Error al obtener posts:', error);
